@@ -1,7 +1,7 @@
 // Bump this version whenever a shipped browser asset changes. New workers wait
 // until the app confirms it is idle (title/error) via SKIP_WAITING, so an active
 // battle is never interrupted or reloaded.
-const CACHE = 'dailyred-v13';
+const CACHE = 'dailyred-v14';
 const SHELL = [
   './', 'index.html', 'app.js', 'daily.js', 'game-files.js', 'game-link.js',
   'i18n.js', 'rom-config.js', 'pwa.js', 'style.css', 'favicon.svg',

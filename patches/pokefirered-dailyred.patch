@@ -427,6 +427,32 @@ index 0000000..e42dca2
 +void DailyRed_GenerateTeam(struct Pokemon *party, u32 *rngState);
 +
 +#endif // GUARD_DAILYRED_H
+diff --git a/src/battle_interface.c b/src/battle_interface.c
+index 36fc9a5..f7a15bf 100644
+--- a/src/battle_interface.c
++++ b/src/battle_interface.c
+@@ -1852,12 +1852,19 @@ s32 MoveBattleBar(u8 battlerId, u8 healthboxSpriteId, u8 whichBar, u8 unused)
+ 
+     if (whichBar == HEALTH_BAR)
+     {
+-        currentBarValue = CalcNewBarValue(gBattleSpritesDataPtr->battleBars[battlerId].maxValue,
++        // Daily Red: scale HP bar speed to ~1 pixel per frame (~0.8s max for a full bar
++        // at level 100 instead of 1 HP per frame).
++        s32 maxHp = gBattleSpritesDataPtr->battleBars[battlerId].maxValue;
++        u16 increment = maxHp > B_HEALTHBAR_NUM_PIXELS
++            ? (maxHp + B_HEALTHBAR_NUM_PIXELS - 1) / B_HEALTHBAR_NUM_PIXELS
++            : 1;
++
++        currentBarValue = CalcNewBarValue(maxHp,
+                                           gBattleSpritesDataPtr->battleBars[battlerId].oldValue,
+                                           gBattleSpritesDataPtr->battleBars[battlerId].receivedValue,
+                                           &gBattleSpritesDataPtr->battleBars[battlerId].currValue,
+                                           B_HEALTHBAR_NUM_TILES,
+-                                          1);
++                                          increment);
+     }
+     else // exp bar
+     {
 diff --git a/src/battle_main.c b/src/battle_main.c
 index 64c9e59..9ade275 100644
 --- a/src/battle_main.c
