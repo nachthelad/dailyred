@@ -37,7 +37,7 @@ try {
     for (let i = 0; i < words.length - 6; i++) {
       if (magic.every((word, j) => words[i + j] === word) && words[i + 4] === dailySeed(today())) {
         heap[i * 4 + 20] = 3; // PHASE.FINISHED
-        heap[i * 4 + 21] = 2; // RESULT.LOST
+        heap[i * 4 + 21] = 1; // RESULT.WON (closes the day)
         return true;
       }
     }

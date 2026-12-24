@@ -47,6 +47,10 @@
               <div><dt data-i18n="winStreak">Win streak</dt><dd id="stat-win-streak">0</dd></div>
               <div><dt data-i18n="dayStreak">Day streak</dt><dd id="stat-day-streak">0</dd></div>
             </dl>
+            <div class="lives" id="lives" hidden>
+              <span class="lives-hearts" id="lives-hearts" aria-hidden="true"></span>
+              <span class="lives-label" id="lives-label"></span>
+            </div>
             <button class="button button-play" id="play" type="button" data-i18n="play">Play</button>
             <div class="played" id="played" hidden>
               <p class="played-result" id="played-result"></p>
@@ -56,16 +60,36 @@
           </div>
           <form class="card card-choices" id="team-choice" aria-labelledby="choice-heading">
             <h2 class="card-heading" id="choice-heading" tabindex="-1" data-i18n="chooseTeam">How do you want to play?</h2>
-            <p class="card-note" data-i18n="choiceNote">Six random Pokémon. One battle a day across all modes.</p>
-            <fieldset class="team-options">
-              <legend class="visually-hidden" data-i18n="teamMode">Team mode</legend>
-              <label class="team-option"><input type="radio" name="teamMode" value="random" checked><span aria-hidden="true">🎲</span><span data-i18n="modeRandom">Random</span></label>
-              <label class="team-option"><input type="radio" name="teamMode" value="fire"><span aria-hidden="true">🔥</span><span data-i18n="modeFire">Fire</span></label>
-              <label class="team-option"><input type="radio" name="teamMode" value="water"><span aria-hidden="true">💧</span><span data-i18n="modeWater">Water</span></label>
-              <label class="team-option"><input type="radio" name="teamMode" value="grass"><span aria-hidden="true">🌿</span><span data-i18n="modeGrass">Grass</span></label>
-              <label class="team-option"><input type="radio" name="teamMode" value="fighting"><span aria-hidden="true">🥊</span><span data-i18n="modeFighting">Fighting</span></label>
-              <label class="team-option"><input type="radio" name="teamMode" value="electric"><span aria-hidden="true">⚡</span><span data-i18n="modeElectric">Electric</span></label>
-              <label class="team-option"><input type="radio" name="teamMode" value="rock"><span aria-hidden="true">🪨</span><span data-i18n="modeRock">Rock</span></label>
+            <p class="card-note" id="choice-note" data-i18n="choiceNote">Six level 100 Pokémon. You have 3 lives a day across all modes.</p>
+            <fieldset class="team-group">
+              <legend class="team-group-heading" data-i18n="groupRandom">Random &amp; types</legend>
+              <div class="team-options team-options-random">
+                <label class="team-option"><input type="radio" name="teamMode" value="random" checked><span aria-hidden="true">🎲</span><span data-i18n="modeRandom">Random</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="fire"><span aria-hidden="true">🔥</span><span data-i18n="modeFire">Fire</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="water"><span aria-hidden="true">💧</span><span data-i18n="modeWater">Water</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="grass"><span aria-hidden="true">🌿</span><span data-i18n="modeGrass">Grass</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="fighting"><span aria-hidden="true">🥊</span><span data-i18n="modeFighting">Fighting</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="electric"><span aria-hidden="true">⚡</span><span data-i18n="modeElectric">Electric</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="rock"><span aria-hidden="true">🪨</span><span data-i18n="modeRock">Rock</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="team-group">
+              <legend class="team-group-heading" data-i18n="groupKanto">Kanto trainers</legend>
+              <div class="team-options">
+                <label class="team-option"><input type="radio" name="teamMode" value="blue"><span aria-hidden="true">🏆</span><span data-i18n="trainerBlue">Blue</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="blaine"><span aria-hidden="true">🌋</span><span data-i18n="trainerBlaine">Blaine</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="giovanni"><span aria-hidden="true">🏜️</span><span data-i18n="trainerGiovanni">Giovanni</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="lance"><span aria-hidden="true">🐉</span><span data-i18n="trainerLance">Lance</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="team-group">
+              <legend class="team-group-heading" data-i18n="groupHoenn">Hoenn trainers</legend>
+              <div class="team-options">
+                <label class="team-option"><input type="radio" name="teamMode" value="steven"><span aria-hidden="true">💎</span><span data-i18n="trainerSteven">Steven</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="wallace"><span aria-hidden="true">🌊</span><span data-i18n="trainerWallace">Wallace</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="sidney"><span aria-hidden="true">🌙</span><span data-i18n="trainerSidney">Sidney</span></label>
+                <label class="team-option"><input type="radio" name="teamMode" value="drake"><span aria-hidden="true">🐲</span><span data-i18n="trainerDrake">Drake</span></label>
+              </div>
             </fieldset>
             <div class="choice-actions">
               <button class="button button-quiet" id="choice-back" type="button" data-i18n="choiceBack">Back</button>

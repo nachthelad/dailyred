@@ -1,14 +1,20 @@
 // The daily game and the player's stats, saved in this browser (localStorage).
 //
 // Everyone choosing the same mode gets the same team on the same calendar
-// day (in their own time zone, like Wordle). Each browser gets one battle
-// with RED per day, shared across all modes.
+// day (in their own time zone, like Wordle). Each browser/device gets up to
+// DAILY_LIVES (3) lives per day to beat RED, shared across all modes.
 
 const STORAGE_KEY = 'dailyred-stats';
+export const DAILY_LIVES = 3;
 
-// One-time reopening after the team-mode release. Existing results remain in
-// all-time stats; only this date gets a new daily attempt. Other days use 0.
-export const dailyRevision = (date) => date === '2026-10-17' ? 1 : 0;
+// One-time reopenings after major releases. Existing results remain in
+// all-time stats; only listed dates get a fresh daily slot. Other days use 0.
+const DAILY_REVISIONS = {
+  '2026-10-17': 1,
+  '2026-12-23': 1,
+  '2026-12-24': 1,
+};
+export const dailyRevision = (date) => DAILY_REVISIONS[date] ?? 0;
 
 // A date in the player's time zone, e.g. "2026-10-11".
 export function today(now = new Date()) {
@@ -39,13 +45,28 @@ export function msUntilTomorrow(now = new Date()) {
 }
 
 // --- Stats ------------------------------------------------------------------
-//   wins, losses     all-time
+//   wins, losses     all-time daily outcomes
 //   winStreak        daily wins in a row
-//   dayStreak        days played in a row
-//   lastPlayed       date of the last finished battle, lastResult 'won'/'lost'
+//   dayStreak        days completed in a row
+//   lastPlayed       date of the last completed day, lastResult 'won'/'lost'
 //   pending          date of a battle that started but hasn't finished
+//   attemptsDate     date of in-progress daily lives counter
+//   attemptsUsed     lives already spent on attemptsDate (0..DAILY_LIVES)
 
-const EMPTY = { wins: 0, losses: 0, winStreak: 0, dayStreak: 0, lastPlayed: null, lastResult: null, lastRevision: 0, pending: null, pendingRevision: 0 };
+const EMPTY = {
+  wins: 0,
+  losses: 0,
+  winStreak: 0,
+  dayStreak: 0,
+  lastPlayed: null,
+  lastResult: null,
+  lastRevision: 0,
+  pending: null,
+  pendingRevision: 0,
+  attemptsDate: null,
+  attemptsUsed: 0,
+  attemptsRevision: 0,
+};
 
 let memoryCopy = null; // used when localStorage is blocked
 
@@ -67,10 +88,25 @@ function save(stats) {
   }
 }
 
-// Today's result ('won' / 'lost'), or null if today's battle isn't done.
+// Today's final result ('won' / 'lost'), or null if the player still has lives today.
 export function resultFor(stats, date, revision = dailyRevision(date)) {
   const recordedRevision = dailyRevision(date) === 0 ? 0 : (stats.lastRevision ?? 0);
   return stats.lastPlayed === date && recordedRevision === revision ? stats.lastResult : null;
+}
+
+function attemptsFor(stats, date, revision = dailyRevision(date)) {
+  if (stats.attemptsDate !== date) return 0;
+  const expected = dailyRevision(date) === 0 ? 0 : revision;
+  const recorded = dailyRevision(date) === 0 ? 0 : (stats.attemptsRevision ?? 0);
+  if (recorded !== expected) return 0;
+  return Math.max(0, Math.min(DAILY_LIVES, Number(stats.attemptsUsed) || 0));
+}
+
+// Remaining daily lives (0..DAILY_LIVES) for `date`. Winning or spending all
+// lives closes the day (0 remaining).
+export function livesRemaining(stats, date, revision = dailyRevision(date)) {
+  if (resultFor(stats, date, revision)) return 0;
+  return Math.max(0, DAILY_LIVES - attemptsFor(stats, date, revision));
 }
 
 // Streaks as they stand on `date`: missing a day breaks them.
@@ -79,8 +115,8 @@ export function currentStreaks(stats, date) {
   return { winStreak: alive ? stats.winStreak : 0, dayStreak: alive ? stats.dayStreak : 0 };
 }
 
-// From the moment RED's battle starts the day counts as played, so leaving
-// mid-battle counts as a loss (see settleAbandonedGame).
+// From the moment RED's battle starts this life is committed, so leaving
+// mid-battle costs that life (see settleAbandonedGame).
 export function markBattleStarted(stats, date) {
   const revision = dailyRevision(date);
   if ((stats.pending === date && (stats.pendingRevision ?? 0) === revision) || resultFor(stats, date)) return;
@@ -91,35 +127,53 @@ export function markBattleStarted(stats, date) {
 
 export function recordResult(stats, date, won, revision = dailyRevision(date)) {
   // Older cached clients may carry unknown revision fields to the next date.
-  // Revision metadata never changes the ordinary one-attempt rule on other days.
+  // Revision metadata never alters normal rules on other days.
   if (dailyRevision(date) === 0) revision = 0;
   const sameDay = stats.lastPlayed === date;
   // Ignore duplicate results and an older attempt finishing after its replacement.
   if (sameDay && (dailyRevision(date) === 0 || (stats.lastRevision ?? 0) >= revision)) return;
-  const consecutive = stats.lastPlayed === addDays(date, -1);
-  if (!sameDay) stats.dayStreak = consecutive ? stats.dayStreak + 1 : 1;
-  if (won) {
-    stats.wins++;
-    stats.winStreak = sameDay
-      ? (stats.lastResult === 'won' ? Math.max(1, stats.winStreak) : 1)
-      : (consecutive && stats.lastResult === 'won' ? stats.winStreak + 1 : 1);
-  } else {
-    stats.losses++;
-    stats.winStreak = 0;
-  }
-  stats.lastPlayed = date;
-  stats.lastResult = won ? 'won' : 'lost';
-  stats.lastRevision = revision;
+  if (dailyRevision(date) > 0 && stats.attemptsDate === date && revision < (stats.attemptsRevision ?? 0)) return;
+
+  const used = attemptsFor(stats, date, revision);
+  const nextUsed = Math.min(DAILY_LIVES, used + 1);
+  stats.attemptsDate = date;
+  stats.attemptsUsed = nextUsed;
+  stats.attemptsRevision = revision;
   stats.pending = null;
   stats.pendingRevision = 0;
+
+  const dayFinished = won || nextUsed >= DAILY_LIVES;
+  if (dayFinished) {
+    const consecutive = stats.lastPlayed === addDays(date, -1);
+    if (!sameDay) stats.dayStreak = consecutive ? stats.dayStreak + 1 : 1;
+    if (won) {
+      stats.wins++;
+      stats.winStreak = sameDay
+        ? (stats.lastResult === 'won' ? Math.max(1, stats.winStreak) : 1)
+        : (consecutive && stats.lastResult === 'won' ? stats.winStreak + 1 : 1);
+    } else {
+      stats.losses++;
+      stats.winStreak = 0;
+    }
+    stats.lastPlayed = date;
+    stats.lastResult = won ? 'won' : 'lost';
+    stats.lastRevision = revision;
+  }
   save(stats);
 }
 
-// A battle that started but never finished (tab closed, page reloaded) is a loss.
+// A battle that started but never finished (tab closed, page reloaded) costs a life.
 export function settleAbandonedGame(stats) {
   if (stats.pending) {
-    // A pre-reset abandoned battle belongs to revision 0, not the reopened slot.
-    recordResult(stats, stats.pending, false, stats.pendingRevision ?? 0);
+    const pendingDate = stats.pending;
+    const pendingRevision = stats.pendingRevision ?? 0;
+    // A pre-reset abandoned battle settles against revision 0, not the reopened slot.
+    if (dailyRevision(pendingDate) > 0 && pendingRevision < dailyRevision(pendingDate)) {
+      stats.attemptsDate = pendingDate;
+      stats.attemptsUsed = DAILY_LIVES - 1;
+      stats.attemptsRevision = pendingRevision;
+    }
+    recordResult(stats, pendingDate, false, pendingRevision);
     stats.pending = null;
     stats.pendingRevision = 0;
     save(stats);

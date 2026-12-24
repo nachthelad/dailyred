@@ -23,7 +23,7 @@ try {
     page.on('request', req => { if (/\.gba\.gz/.test(req.url())) downloads++; });
     await page.click('#play');
     assert.equal(await page.locator('#choice-heading').textContent(), lang === 'es' ? '¿Cómo querés jugar?' : 'How do you want to play?');
-    assert.equal(await page.locator('[name=teamMode]').count(), 7);
+    assert.equal(await page.locator('[name=teamMode]').count(), 15);
     assert.equal(await page.locator('[name=teamMode]:checked').inputValue(), 'random');
     assert.equal(downloads, 0, 'choosing does not download or start a game');
     await page.check('[value=fire]');
@@ -59,7 +59,7 @@ try {
       const mobile = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
       const phone = await mobile.newPage(); await phone.goto(`${server.url}/?lang=${lang}`);
       await phone.locator('#play').tap();
-      for (const mode of ['random', 'fire', 'water', 'grass', 'fighting', 'electric', 'rock']) {
+      for (const mode of ['random', 'fire', 'water', 'grass', 'fighting', 'electric', 'rock', 'blue', 'blaine', 'giovanni', 'lance', 'steven', 'wallace', 'sidney', 'drake']) {
         await phone.locator(`[value=${mode}]`).check();
         assert.equal(await phone.locator('[name=teamMode]:checked').inputValue(), mode);
       }
@@ -87,6 +87,6 @@ try {
     assert.equal(await locked.locator('#stat-losses').textContent(), '3');
     await locked.reload(); assert.equal(await locked.locator('#play').isVisible(), false);
     await locked.close();
-    console.log(`PASS ${lang}: seven choices, cancel, defaults, midnight, retry retains Water in real ROM, shared lock/old stats, desktop/320/390 layouts`);
+    console.log(`PASS ${lang}: 15 choices (7 random/types + 8 trainers), cancel, defaults, midnight, retry retains Water in real ROM, shared lock/old stats, desktop/320/390 layouts`);
   }
 } finally { await browser.close(); server.close(); }

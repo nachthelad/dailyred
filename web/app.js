@@ -9,8 +9,8 @@ import { createGameLink, PHASE, RESULT } from './game-link.js';
 import { t, getLanguage, setLanguage, applyLanguage } from './i18n.js';
 import { setupPwa } from './pwa.js';
 import {
-  today, dailySeed, msUntilTomorrow, loadStats, resultFor, currentStreaks,
-  markBattleStarted, recordResult, settleAbandonedGame,
+  DAILY_LIVES, today, dailySeed, msUntilTomorrow, loadStats, resultFor, livesRemaining,
+  currentStreaks, markBattleStarted, recordResult, settleAbandonedGame,
 } from './daily.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,6 +26,10 @@ const ui = {
   losses: $('stat-losses'),
   winStreak: $('stat-win-streak'),
   dayStreak: $('stat-day-streak'),
+  lives: $('lives'),
+  livesHearts: $('lives-hearts'),
+  livesLabel: $('lives-label'),
+  choiceNote: $('choice-note'),
   played: $('played'),
   playedResult: $('played-result'),
   playedNext: $('played-next'),
@@ -56,6 +60,7 @@ let readGame = null;
 let pollTimer = null;
 let runDate = null;
 let battleSeen = false;
+let resultRecorded = false;
 let muted = session.get('dailyred-muted') === '1';
 let starting = false;
 let titleDate = null;
@@ -94,9 +99,24 @@ function renderTitle() {
   ui.dayStreak.textContent = dayStreak;
 
   const result = practiceSeed ? null : resultFor(stats, titleDate);
+  const lives = practiceSeed ? DAILY_LIVES : livesRemaining(stats, titleDate);
   ui.play.hidden = Boolean(result);
   ui.played.hidden = !result;
+  ui.lives.hidden = Boolean(practiceSeed || result);
   ui.practiceNote.hidden = !practiceSeed;
+  if (!ui.lives.hidden) {
+    ui.livesHearts.replaceChildren(...Array.from({ length: DAILY_LIVES }, (_, i) => {
+      const heart = document.createElement('span');
+      heart.className = 'lives-heart';
+      heart.dataset.filled = String(i < lives);
+      heart.textContent = '♥';
+      return heart;
+    }));
+    ui.livesLabel.textContent = t(lives === 1 ? 'lifeLabel' : 'livesLabel', { lives, total: DAILY_LIVES });
+  }
+  ui.choiceNote.textContent = !practiceSeed && lives < DAILY_LIVES
+    ? t('choiceNoteLeft', { lives, total: DAILY_LIVES })
+    : t('choiceNote');
   if (result) ui.playedResult.textContent = t(result === 'won' ? 'won' : 'lost');
   updateCountdown();
 }
@@ -166,9 +186,10 @@ async function startRun() {
       return;
     }
     const seed = practiceSeed ?? dailySeed(runDate);
+    const livesLeft = practiceSeed ? 1 : livesRemaining(stats, runDate);
     const rom = practiceSeed
       ? injectConfig(files.rom, { seed, teamMode })
-      : injectConfig(files.rom, { seed, teamMode, wins: stats.wins, battles: stats.wins + stats.losses, daily: true });
+      : injectConfig(files.rom, { seed, teamMode, wins: stats.wins, battles: stats.wins + stats.losses, daily: true, livesLeft });
 
     ui.loadingText.textContent = t('starting');
     ui.loadingDetail.textContent = '';
@@ -195,6 +216,7 @@ async function startRun() {
 
     readGame = createGameLink(emu, seed);
     battleSeen = false;
+    resultRecorded = false;
     pollTimer = setInterval(watchGame, 500);
     setState('playing');
   } catch (err) {
@@ -222,14 +244,18 @@ function watchGame() {
   if (!status || practiceSeed) return;
   if (status.phase >= PHASE.BATTLE) {
     battleSeen = true;
-    markBattleStarted(stats, runDate);
-  } else if (battleSeen && status.result === RESULT.NONE) {
-    // The game restarted mid-battle: that's a loss, like leaving the page.
+    if (!resultRecorded) markBattleStarted(stats, runDate);
+  } else if (battleSeen && status.result === RESULT.NONE && !resultRecorded) {
+    // The game restarted mid-battle: that costs a life, like leaving the page.
+    resultRecorded = true;
     recordResult(stats, runDate, false);
     endDailyGame(0);
     return;
   }
-  if (status.result !== RESULT.NONE) recordResult(stats, runDate, status.result === RESULT.WON);
+  if (status.result !== RESULT.NONE && !resultRecorded) {
+    resultRecorded = true;
+    recordResult(stats, runDate, status.result === RESULT.WON);
+  }
   if (status.phase === PHASE.FINISHED) endDailyGame(1000);
 }
 

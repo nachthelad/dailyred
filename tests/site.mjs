@@ -29,6 +29,7 @@ const shown = (page) => page.evaluate(() => ({
   winStreak: document.getElementById('stat-win-streak').textContent,
   dayStreak: document.getElementById('stat-day-streak').textContent,
   canPlay: !document.getElementById('play').hidden,
+  lives: document.getElementById('lives').hidden ? null : document.getElementById('lives-label').textContent,
   played: document.getElementById('played').hidden ? null : document.getElementById('played-result').textContent,
   next: document.getElementById('played-next').textContent,
 }));
@@ -111,34 +112,48 @@ try {
   check(JSON.stringify(readParty((await getStatus(otherPage)).mem).party.map((m) => m.species)) === team1, 'everyone gets the same team on the same day');
   await other.close();
 
-  // Day 2: play again, lose.
+  // Day 2: lose 1st life -> 2 lives remain; lose 2nd & 3rd -> day locks as a loss.
   await page.clock.setFixedTime(at(DAY2));
   await page.reload();
   await sleep(1000);
   s = await shown(page);
-  check(s.canPlay && s.winStreak === '1' && s.dayStreak === '1', `next day: Play is back, streaks kept (${statLine(s)})`);
+  check(s.canPlay && s.lives === '3/3 lives today' && s.winStreak === '1' && s.dayStreak === '1', `next day: Play is back with 3/3 lives, streaks kept (${statLine(s)})`);
   await page.click('#play'); await page.click('#begin');
   await attach(page);
   const team2 = JSON.stringify(readParty((await getStatus(page)).mem).party.map((m) => m.species));
   check(team2 !== team1, "a new day brings a new team");
   await startRedBattle(page);
   await forceLoss(page);
-  check(await finishDailyGame(page, 'site-loss'), 'after a loss the site closes the game and returns to the title card');
+  check(await finishDailyGame(page, 'site-loss'), 'after losing 1st life the site returns to the title card');
   s = await shown(page);
-  check(s.wins === '1' && s.losses === '1' && s.winStreak === '0' && s.dayStreak === '2', `loss recorded (${statLine(s)})`);
+  check(s.canPlay && s.lives === '2/3 lives today' && s.wins === '1' && s.losses === '0' && s.winStreak === '1', `after 1st loss: 2 lives left, Play stays available (${s.lives}, ${statLine(s)})`);
+  for (let life = 2; life <= 3; life++) {
+    await page.click('#play'); await page.click('#begin');
+    await attach(page);
+    await startRedBattle(page);
+    await forceLoss(page);
+    check(await finishDailyGame(page), `life ${life} loss finishes cleanly`);
+  }
+  s = await shown(page);
+  check(!s.canPlay && s.wins === '1' && s.losses === '1' && s.winStreak === '0' && s.dayStreak === '2', `loss recorded after 3rd life (${statLine(s)})`);
   check(s.played === 'RED won today.', `shows "${s.played}"`);
 
-  // Day 3: leave in the middle of the battle -> counts as a loss.
+  // Day 3: leave mid-battle -> costs 1 life; abandoning all 3 locks as a loss.
   await page.clock.setFixedTime(at(DAY3));
   await page.reload();
-  await page.click('#play'); await page.click('#begin');
-  await attach(page);
-  await startRedBattle(page);
-  await sleep(1000);
-  await page.reload();
-  await sleep(1000);
-  s = await shown(page);
-  check(s.losses === '2' && s.dayStreak === '3' && !s.canPlay && s.played === 'RED won today.', `leaving mid-battle counts as a loss (${statLine(s)})`);
+  for (let life = 1; life <= 3; life++) {
+    await page.click('#play'); await page.click('#begin');
+    await attach(page);
+    await startRedBattle(page);
+    await sleep(1000);
+    await page.reload();
+    await sleep(1000);
+    s = await shown(page);
+    if (life < 3) {
+      check(s.canPlay && s.losses === '1', `abandoning life ${life} costs a life without locking (${s.lives})`);
+    }
+  }
+  check(s.losses === '2' && s.dayStreak === '3' && !s.canPlay && s.played === 'RED won today.', `abandoning all 3 lives counts as a loss (${statLine(s)})`);
 
   // Day 5: a missed day resets the streaks.
   await page.clock.setFixedTime(at(DAY5));

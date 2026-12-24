@@ -118,10 +118,10 @@ index 0000000..6317762
 +}
 diff --git a/data/maps/DailyRed_Summit/scripts.inc b/data/maps/DailyRed_Summit/scripts.inc
 new file mode 100644
-index 0000000..033ded0
+index 0000000..b7b066b
 --- /dev/null
 +++ b/data/maps/DailyRed_Summit/scripts.inc
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,91 @@
 +DailyRed_Summit_MapScripts::
 +	.byte 0
 +
@@ -173,7 +173,21 @@ index 0000000..033ded0
 +	end
 +
 +DailyRed_Summit_EventScript_DailyLoss::
++	specialvar VAR_RESULT, DailyRed_GetLivesAfterLoss
++	goto_if_eq VAR_RESULT, 1, DailyRed_Summit_EventScript_DailyLossOneLife
++	goto_if_gt VAR_RESULT, 1, DailyRed_Summit_EventScript_DailyLossMoreLives
 +	msgbox DailyRed_Summit_Text_RecordLoss
++	goto DailyRed_Summit_EventScript_DailyGameOver
++	end
++
++DailyRed_Summit_EventScript_DailyLossOneLife::
++	msgbox DailyRed_Summit_Text_OneLifeLeft
++	goto DailyRed_Summit_EventScript_DailyGameOver
++	end
++
++DailyRed_Summit_EventScript_DailyLossMoreLives::
++	buffernumberstring STR_VAR_3, VAR_RESULT
++	msgbox DailyRed_Summit_Text_LivesLeft
 +	goto DailyRed_Summit_EventScript_DailyGameOver
 +	end
 +
@@ -201,10 +215,10 @@ index 0000000..033ded0
 +	end
 diff --git a/data/maps/DailyRed_Summit/text.inc b/data/maps/DailyRed_Summit/text.inc
 new file mode 100644
-index 0000000..1a0b48b
+index 0000000..6a14ae8
 --- /dev/null
 +++ b/data/maps/DailyRed_Summit/text.inc
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,41 @@
 +DailyRed_Summit_Text_RedIntro::
 +    .string "…\p"
 +    .string "…………$"
@@ -233,6 +247,14 @@ index 0000000..1a0b48b
 +    .string "{STR_VAR_2} battle(s).\p"
 +    .string "Try again tomorrow.$"
 +
++DailyRed_Summit_Text_OneLifeLeft::
++    .string "You have 1 life left today.\n"
++    .string "Try again!$"
++
++DailyRed_Summit_Text_LivesLeft::
++    .string "You have {STR_VAR_3} lives left today.\n"
++    .string "Try again!$"
++
 +DailyRed_Summit_Text_NextRun::
 +    .string "Record: {STR_VAR_1} win(s) in\n"
 +    .string "{STR_VAR_2} battle(s).\p"
@@ -253,10 +275,10 @@ index 8c382f5..cae2f25 100644
    "gMapGroup_SpecialArea": [
      "NavelRock_Exterior",
 diff --git a/data/specials.inc b/data/specials.inc
-index d880bf6..485a37e 100644
+index d880bf6..37996b1 100644
 --- a/data/specials.inc
 +++ b/data/specials.inc
-@@ -452,4 +452,9 @@ gSpecials::
+@@ -452,4 +452,10 @@ gSpecials::
  	def_special UpdateLoreleiDollCollection
  	def_special LoopWingFlapSound
  	def_special CreateEnemyEventMon
@@ -265,6 +287,7 @@ index d880bf6..485a37e 100644
 +	def_special DailyRed_OnBattleEnd
 +	def_special DailyRed_OnDailyGameOver
 +	def_special DailyRed_IsDailyGame
++	def_special DailyRed_GetLivesAfterLoss
  gSpecialsEnd::
 diff --git a/include/constants/dailyred.h b/include/constants/dailyred.h
 new file mode 100644
@@ -338,10 +361,10 @@ index 5c7bbf8..e477fa9 100644
  #define VAR_0x402D                         0x402D
 diff --git a/include/dailyred.h b/include/dailyred.h
 new file mode 100644
-index 0000000..f83f828
+index 0000000..e42dca2
 --- /dev/null
 +++ b/include/dailyred.h
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,62 @@
 +#ifndef GUARD_DAILYRED_H
 +#define GUARD_DAILYRED_H
 +
@@ -362,11 +385,29 @@ index 0000000..f83f828
 +#include "constants/pokemon.h"
 +
 +#define DAILYRED_BOSS_PARTY_SIZE 6
++#define DAILYRED_FIRST_TRAINER_MODE 7
++#define DAILYRED_TRAINER_TEAM_COUNT 8
++#define DAILYRED_TEAM_MODE_COUNT (DAILYRED_FIRST_TRAINER_MODE + DAILYRED_TRAINER_TEAM_COUNT)
++
++enum
++{
++    DAILYRED_TRAINER_BLUE,
++    DAILYRED_TRAINER_BLAINE,
++    DAILYRED_TRAINER_GIOVANNI,
++    DAILYRED_TRAINER_LANCE,
++    DAILYRED_TRAINER_STEVEN,
++    DAILYRED_TRAINER_WALLACE,
++    DAILYRED_TRAINER_SIDNEY,
++    DAILYRED_TRAINER_DRAKE,
++};
 +
 +// The boss team (species, IVs, items, moves) and its EV spreads.
 +// Edit src/dailyred_boss.c to change it.
 +extern const struct TrainerMonItemCustomMoves gDailyRedBossParty[DAILYRED_BOSS_PARTY_SIZE];
 +extern const u8 gDailyRedBossEVs[DAILYRED_BOSS_PARTY_SIZE][NUM_STATS];
++
++// Canonical playable trainer teams (src/dailyred_trainers.c).
++extern const struct TrainerMonItemCustomMoves gDailyRedTrainerTeams[DAILYRED_TRAINER_TEAM_COUNT][PARTY_SIZE];
 +
 +// src/dailyred.c
 +bool8 DailyRed_HasInjectedSeed(void);
@@ -379,6 +420,7 @@ index 0000000..f83f828
 +void DailyRed_OnBattleEnd(void);
 +void DailyRed_OnDailyGameOver(void);
 +u16 DailyRed_IsDailyGame(void);
++u16 DailyRed_GetLivesAfterLoss(void);
 +void DailyRed_ApplyBossEVs(struct Pokemon *party, u8 partySize);
 +
 +// src/dailyred_team.c
@@ -437,10 +479,10 @@ index 6d62084..44f97e4 100644
      DoTrainerBattle();
 diff --git a/src/dailyred.c b/src/dailyred.c
 new file mode 100644
-index 0000000..15ba02c
+index 0000000..74e02ca
 --- /dev/null
 +++ b/src/dailyred.c
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,236 @@
 +#include "global.h"
 +#include "gflib.h"
 +#include "dailyred.h"
@@ -470,16 +512,17 @@ index 0000000..15ba02c
 +{
 +    u8 magic[16];
 +    u32 seed;
-+    u16 wins;    // the player's record before this game, for the record message
++    u16 wins;      // the player's record before this game, for the record message
 +    u16 battles;
-+    u8 daily;    // TRUE: the website's daily game (one battle, then the game ends)
-+    u8 teamMode; // 0 random; 1 fire, 2 water, 3 grass, 4 fighting, 5 electric, 6 rock
-+    u8 padding[2];
++    u8 daily;      // TRUE: the website's daily game (one battle per run, then the game ends)
++    u8 teamMode;   // 0 random; 1-6 type modes; 7-14 canonical trainer teams
++    u8 livesLeft;  // daily lives remaining before this battle (1-3; 0 defaults to 1)
++    u8 padding;
 +};
 +
 +const struct DailyRedRomConfig gDailyRedRomConfig __attribute__((used, aligned(4))) =
 +{
-+    .magic = {'D', 'A', 'I', 'L', 'Y', 'R', 'E', 'D', '-', 'C', 'O', 'N', 'F', '-', 'V', '3'},
++    .magic = {'D', 'A', 'I', 'L', 'Y', 'R', 'E', 'D', '-', 'C', 'O', 'N', 'F', '-', 'V', '4'},
 +};
 +
 +// The website reads this from the emulator's memory (web/game-link.js) to
@@ -537,7 +580,7 @@ index 0000000..15ba02c
 +u8 DailyRed_GetTeamMode(void)
 +{
 +    u8 mode = *(const vu8 *)&gDailyRedRomConfig.teamMode;
-+    return mode <= 6 ? mode : 0;
++    return mode < DAILYRED_TEAM_MODE_COUNT ? mode : 0;
 +}
 +
 +static void InitStatus(u32 seed)
@@ -656,6 +699,13 @@ index 0000000..15ba02c
 +    return IsDailyGame();
 +}
 +
++// Specialvar: remaining daily lives after losing this battle (0 = last life spent).
++u16 DailyRed_GetLivesAfterLoss(void)
++{
++    u8 lives = *(const vu8 *)&gDailyRedRomConfig.livesLeft;
++    return lives > 1 ? lives - 1 : 0;
++}
++
 +// Vanilla trainer parties have no EVs; give RED his spreads from
 +// gDailyRedBossEVs. Called from CreateNPCTrainerParty.
 +void DailyRed_ApplyBossEVs(struct Pokemon *party, u8 partySize)
@@ -754,10 +804,10 @@ index 0000000..37ee62e
 +};
 diff --git a/src/dailyred_team.c b/src/dailyred_team.c
 new file mode 100644
-index 0000000..bfc4934
+index 0000000..0516f7a
 --- /dev/null
 +++ b/src/dailyred_team.c
-@@ -0,0 +1,539 @@
+@@ -0,0 +1,570 @@
 +#include "global.h"
 +#include "dailyred.h"
 +#include "party_menu.h"
@@ -1271,13 +1321,44 @@ index 0000000..bfc4934
 +    return attacks >= 2;
 +}
 +
++static void BuildTrainerTeam(struct Pokemon *party, u8 trainerIndex, u32 *rngState)
++{
++    const struct TrainerMonItemCustomMoves *preset = gDailyRedTrainerTeams[trainerIndex];
++    u8 metLocation = METLOC_FATEFUL_ENCOUNTER;
++    u8 fateful = TRUE;
++    u8 i, j, stat, iv = MAX_PER_STAT_IVS;
++    u16 item;
++
++    for (i = 0; i < PARTY_SIZE; i++)
++    {
++        CreateTeamMon(&party[i], preset[i].species, rngState);
++        for (j = 0; j < MAX_MON_MOVES; j++)
++            SetMonMoveSlot(&party[i], preset[i].moves[j], j);
++        for (stat = 0; stat < NUM_STATS; stat++)
++            SetMonData(&party[i], MON_DATA_HP_IV + stat, &iv);
++        AssignFocusedEVs(&party[i]);
++        SetMonData(&party[i], MON_DATA_MODERN_FATEFUL_ENCOUNTER, &fateful);
++        SetMonData(&party[i], MON_DATA_MET_LOCATION, &metLocation);
++        CalculateMonStats(&party[i]);
++        item = preset[i].heldItem;
++        SetMonData(&party[i], MON_DATA_HELD_ITEM, &item);
++    }
++}
++
 +void DailyRed_GenerateTeam(struct Pokemon *party, u32 *rngState)
 +{
 +    u16 species[PARTY_SIZE];
-+    u8 i, attempt;
++    u8 i, attempt, mode;
 +
 +    for (i = 0; i < PARTY_SIZE; i++)
 +        ZeroMonData(&party[i]);
++
++    mode = DailyRed_GetTeamMode();
++    if (mode >= DAILYRED_FIRST_TRAINER_MODE)
++    {
++        BuildTrainerTeam(party, mode - DAILYRED_FIRST_TRAINER_MODE, rngState);
++        return;
++    }
 +
 +    BuildEligiblePools();
 +    PickTeamSpecies(species, rngState);
@@ -1297,6 +1378,407 @@ index 0000000..bfc4934
 +        }
 +    }
 +}
+diff --git a/src/dailyred_trainers.c b/src/dailyred_trainers.c
+new file mode 100644
+index 0000000..7bb36dc
+--- /dev/null
++++ b/src/dailyred_trainers.c
+@@ -0,0 +1,395 @@
++#include "global.h"
++#include "dailyred.h"
++#include "constants/items.h"
++#include "constants/moves.h"
++#include "constants/species.h"
++
++// Canonical trainer teams playable against RED in Daily Red.
++//
++// Each trainer uses six Gen 3-legal Pokemon based on their official wiki/game
++// battles (FireRed/LeafGreen, Yellow/Stadium/HGSS for Kanto; Ruby/Sapphire/
++// Emerald for Hoenn), scaled to level 100 with 31 IVs, focused EVs (510),
++// canonical movesets adapted to Gen 3, and battle-ready held items.
++//
++// Order must match TEAM_MODES indices 7..14 in web/rom-config.js:
++//   0: blue, 1: blaine, 2: giovanni, 3: lance,
++//   4: steven, 5: wallace, 6: sidney, 7: drake.
++
++const struct TrainerMonItemCustomMoves gDailyRedTrainerTeams[DAILYRED_TRAINER_TEAM_COUNT][PARTY_SIZE] =
++{
++    // 0: Blue (FireRed/LeafGreen Champion Rematch)
++    [DAILYRED_TRAINER_BLUE] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_HERACROSS,
++            .heldItem = ITEM_FOCUS_BAND,
++            .moves = {MOVE_MEGAHORN, MOVE_EARTHQUAKE, MOVE_COUNTER, MOVE_ROCK_TOMB},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_ALAKAZAM,
++            .heldItem = ITEM_TWISTED_SPOON,
++            .moves = {MOVE_PSYCHIC, MOVE_SHADOW_BALL, MOVE_CALM_MIND, MOVE_REFLECT},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_TYRANITAR,
++            .heldItem = ITEM_HARD_STONE,
++            .moves = {MOVE_CRUNCH, MOVE_EARTHQUAKE, MOVE_THUNDERBOLT, MOVE_AERIAL_ACE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_EXEGGUTOR,
++            .heldItem = ITEM_MIRACLE_SEED,
++            .moves = {MOVE_GIGA_DRAIN, MOVE_PSYCHIC, MOVE_SLEEP_POWDER, MOVE_LIGHT_SCREEN},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_GYARADOS,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_HYDRO_PUMP, MOVE_DRAGON_DANCE, MOVE_EARTHQUAKE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_CHARIZARD,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_FIRE_BLAST, MOVE_DRAGON_CLAW, MOVE_AERIAL_ACE, MOVE_EARTHQUAKE},
++        },
++    },
++
++    // 1: Blaine (Cinnabar Gym / HGSS & Stadium Gen 3 Fire roster)
++    [DAILYRED_TRAINER_BLAINE] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_NINETALES,
++            .heldItem = ITEM_CHARCOAL,
++            .moves = {MOVE_FLAMETHROWER, MOVE_CONFUSE_RAY, MOVE_WILL_O_WISP, MOVE_QUICK_ATTACK},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_RAPIDASH,
++            .heldItem = ITEM_WHITE_HERB,
++            .moves = {MOVE_FIRE_BLAST, MOVE_BOUNCE, MOVE_STOMP, MOVE_SUNNY_DAY},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_MAGCARGO,
++            .heldItem = ITEM_QUICK_CLAW,
++            .moves = {MOVE_OVERHEAT, MOVE_ROCK_SLIDE, MOVE_BODY_SLAM, MOVE_YAWN},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_TORKOAL,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_OVERHEAT, MOVE_BODY_SLAM, MOVE_SUNNY_DAY, MOVE_IRON_DEFENSE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_MAGMAR,
++            .heldItem = ITEM_SCOPE_LENS,
++            .moves = {MOVE_FLAMETHROWER, MOVE_FIRE_PUNCH, MOVE_THUNDER_PUNCH, MOVE_CONFUSE_RAY},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_ARCANINE,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_FIRE_BLAST, MOVE_EXTREME_SPEED, MOVE_BITE, MOVE_IRON_TAIL},
++        },
++    },
++
++    // 2: Giovanni (Viridian Gym / Yellow & FRLG roster)
++    [DAILYRED_TRAINER_GIOVANNI] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_DUGTRIO,
++            .heldItem = ITEM_SOFT_SAND,
++            .moves = {MOVE_EARTHQUAKE, MOVE_ROCK_SLIDE, MOVE_SLASH, MOVE_SAND_TOMB},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_PERSIAN,
++            .heldItem = ITEM_SILK_SCARF,
++            .moves = {MOVE_SLASH, MOVE_FAINT_ATTACK, MOVE_SCREECH, MOVE_SHADOW_BALL},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_NIDOQUEEN,
++            .heldItem = ITEM_POISON_BARB,
++            .moves = {MOVE_EARTHQUAKE, MOVE_SLUDGE_BOMB, MOVE_BODY_SLAM, MOVE_ICE_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_NIDOKING,
++            .heldItem = ITEM_SCOPE_LENS,
++            .moves = {MOVE_EARTHQUAKE, MOVE_MEGAHORN, MOVE_THRASH, MOVE_THUNDERBOLT},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_KANGASKHAN,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_FAKE_OUT, MOVE_DIZZY_PUNCH, MOVE_EARTHQUAKE, MOVE_SHADOW_BALL},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_RHYDON,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_EARTHQUAKE, MOVE_ROCK_BLAST, MOVE_MEGAHORN, MOVE_TAKE_DOWN},
++        },
++    },
++
++    // 3: Lance (FireRed/LeafGreen E4 Rematch + Champion Charizard)
++    [DAILYRED_TRAINER_LANCE] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_GYARADOS,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_HYPER_BEAM, MOVE_DRAGON_DANCE, MOVE_EARTHQUAKE, MOVE_THUNDER_WAVE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_KINGDRA,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_SURF, MOVE_ICE_BEAM, MOVE_DRAGON_DANCE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_CHARIZARD,
++            .heldItem = ITEM_CHARCOAL,
++            .moves = {MOVE_FLAMETHROWER, MOVE_WING_ATTACK, MOVE_SLASH, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_AERODACTYL,
++            .heldItem = ITEM_HARD_STONE,
++            .moves = {MOVE_ANCIENT_POWER, MOVE_AERIAL_ACE, MOVE_EARTHQUAKE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_DRAGONITE,
++            .heldItem = ITEM_DRAGON_FANG,
++            .moves = {MOVE_DRAGON_CLAW, MOVE_FLAMETHROWER, MOVE_EARTHQUAKE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_DRAGONITE,
++            .heldItem = ITEM_PERSIM_BERRY,
++            .moves = {MOVE_OUTRAGE, MOVE_THUNDERBOLT, MOVE_ICE_BEAM, MOVE_HYPER_BEAM},
++        },
++    },
++
++    // 4: Steven (Ruby & Sapphire Champion)
++    [DAILYRED_TRAINER_STEVEN] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_SKARMORY,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_STEEL_WING, MOVE_AERIAL_ACE, MOVE_TOXIC, MOVE_SPIKES},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_CLAYDOL,
++            .heldItem = ITEM_SOFT_SAND,
++            .moves = {MOVE_EARTHQUAKE, MOVE_ANCIENT_POWER, MOVE_LIGHT_SCREEN, MOVE_REFLECT},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_AGGRON,
++            .heldItem = ITEM_QUICK_CLAW,
++            .moves = {MOVE_EARTHQUAKE, MOVE_DRAGON_CLAW, MOVE_SOLAR_BEAM, MOVE_THUNDER},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_CRADILY,
++            .heldItem = ITEM_MIRACLE_SEED,
++            .moves = {MOVE_GIGA_DRAIN, MOVE_SLUDGE_BOMB, MOVE_ANCIENT_POWER, MOVE_CONFUSE_RAY},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_ARMALDO,
++            .heldItem = ITEM_HARD_STONE,
++            .moves = {MOVE_ANCIENT_POWER, MOVE_SLASH, MOVE_AERIAL_ACE, MOVE_WATER_PULSE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_METAGROSS,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_METEOR_MASH, MOVE_PSYCHIC, MOVE_HYPER_BEAM, MOVE_REFLECT},
++        },
++    },
++
++    // 5: Wallace (Ruby/Sapphire Sootopolis Leader & Emerald Champion)
++    [DAILYRED_TRAINER_WALLACE] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_WAILORD,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_WATER_SPOUT, MOVE_BLIZZARD, MOVE_DOUBLE_EDGE, MOVE_RAIN_DANCE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_TENTACRUEL,
++            .heldItem = ITEM_POISON_BARB,
++            .moves = {MOVE_HYDRO_PUMP, MOVE_SLUDGE_BOMB, MOVE_ICE_BEAM, MOVE_TOXIC},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_LUDICOLO,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_GIGA_DRAIN, MOVE_SURF, MOVE_LEECH_SEED, MOVE_DOUBLE_TEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_WHISCASH,
++            .heldItem = ITEM_SOFT_SAND,
++            .moves = {MOVE_EARTHQUAKE, MOVE_SURF, MOVE_AMNESIA, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_GYARADOS,
++            .heldItem = ITEM_PERSIM_BERRY,
++            .moves = {MOVE_DRAGON_DANCE, MOVE_EARTHQUAKE, MOVE_SURF, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_MILOTIC,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_SURF, MOVE_ICE_BEAM, MOVE_RECOVER, MOVE_TOXIC},
++        },
++    },
++
++    // 6: Sidney (Ruby, Sapphire & Emerald Elite Four)
++    [DAILYRED_TRAINER_SIDNEY] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_MIGHTYENA,
++            .heldItem = ITEM_BLACK_GLASSES,
++            .moves = {MOVE_CRUNCH, MOVE_TAKE_DOWN, MOVE_ROAR, MOVE_SAND_ATTACK},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_SHIFTRY,
++            .heldItem = ITEM_SCOPE_LENS,
++            .moves = {MOVE_EXTRASENSORY, MOVE_FAKE_OUT, MOVE_SWAGGER, MOVE_DOUBLE_TEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_CACTURNE,
++            .heldItem = ITEM_MIRACLE_SEED,
++            .moves = {MOVE_NEEDLE_ARM, MOVE_FAINT_ATTACK, MOVE_LEECH_SEED, MOVE_COTTON_SPORE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_CRAWDAUNT,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_SURF, MOVE_CRUNCH, MOVE_SWORDS_DANCE, MOVE_FACADE},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_SHARPEDO,
++            .heldItem = ITEM_QUICK_CLAW,
++            .moves = {MOVE_CRUNCH, MOVE_SURF, MOVE_SLASH, MOVE_SWAGGER},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_ABSOL,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_AERIAL_ACE, MOVE_SLASH, MOVE_SWORDS_DANCE, MOVE_SNATCH},
++        },
++    },
++
++    // 7: Drake (Ruby, Sapphire & Emerald Elite Four)
++    [DAILYRED_TRAINER_DRAKE] =
++    {
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_SHELGON,
++            .heldItem = ITEM_DRAGON_FANG,
++            .moves = {MOVE_DRAGON_CLAW, MOVE_ROCK_TOMB, MOVE_DOUBLE_EDGE, MOVE_PROTECT},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_ALTARIA,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_DRAGON_BREATH, MOVE_DRAGON_DANCE, MOVE_TAKE_DOWN, MOVE_REFRESH},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_KINGDRA,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_SURF, MOVE_BODY_SLAM, MOVE_DRAGON_DANCE, MOVE_SMOKESCREEN},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_FLYGON,
++            .heldItem = ITEM_CHARCOAL,
++            .moves = {MOVE_FLAMETHROWER, MOVE_DRAGON_BREATH, MOVE_SCREECH, MOVE_SAFEGUARD},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_FLYGON,
++            .heldItem = ITEM_SOFT_SAND,
++            .moves = {MOVE_EARTHQUAKE, MOVE_CRUNCH, MOVE_DRAGON_BREATH, MOVE_SUPERSONIC},
++        },
++        {
++            .iv = 255,
++            .lvl = MAX_LEVEL,
++            .species = SPECIES_SALAMENCE,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_DRAGON_CLAW, MOVE_FLAMETHROWER, MOVE_CRUNCH, MOVE_ROCK_SLIDE},
++        },
++    },
++};
 diff --git a/src/data.c b/src/data.c
 index 498f281..4ee8eb3 100644
 --- a/src/data.c

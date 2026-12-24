@@ -24,6 +24,14 @@ DailyRed_Summit_Text_RecordLoss::
     .string "Batallas: {STR_VAR_2}\p"
     .string "Vuelve a intentarlo mañana.$"
 
+DailyRed_Summit_Text_OneLifeLeft::
+    .string "Te queda 1 vida hoy.\n"
+    .string "¡Vuelve a intentarlo!$"
+
+DailyRed_Summit_Text_LivesLeft::
+    .string "Te quedan {STR_VAR_3} vidas hoy.\n"
+    .string "¡Vuelve a intentarlo!$"
+
 DailyRed_Summit_Text_NextRun::
     .string "Victorias: {STR_VAR_1}\n"
     .string "Batallas: {STR_VAR_2}\p"

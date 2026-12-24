@@ -27,9 +27,13 @@ test('new attempt relocks across reload, counts once and does not add a streak d
   assert.equal(saved.wins, 8);
 });
 
-test('new loss counts without dropping past wins or adding a streak day', () => {
+test('new loss counts once all three lives are spent without dropping past wins or adding a streak day', () => {
   saved = legacy();
   const stats = loadStats();
+  recordResult(stats, date, false);
+  assert.equal(resultFor(loadStats(), date), null);
+  assert.deepEqual([saved.wins, saved.losses, saved.winStreak, saved.dayStreak], [7, 3, 4, 8]);
+  recordResult(stats, date, false);
   recordResult(stats, date, false);
   assert.deepEqual([saved.wins, saved.losses, saved.winStreak, saved.dayStreak], [7, 4, 0, 8]);
   assert.equal(resultFor(loadStats(), date), 'lost');
@@ -50,10 +54,16 @@ test('legacy abandoned battle settles against old slot and leaves reopened attem
   assert.equal(stats.pending, null);
 });
 
-test('abandoning the reopened attempt consumes it exactly once', () => {
+test('abandoning the reopened attempt consumes one life at a time and locks on the third', () => {
   saved = legacy();
   markBattleStarted(loadStats(), date);
-  const stats = settleAbandonedGame(loadStats());
+  let stats = settleAbandonedGame(loadStats());
+  assert.equal(stats.losses, 3);
+  assert.equal(resultFor(stats, date), null);
+  markBattleStarted(loadStats(), date);
+  settleAbandonedGame(loadStats());
+  markBattleStarted(loadStats(), date);
+  stats = settleAbandonedGame(loadStats());
   assert.equal(stats.losses, 4);
   assert.equal(resultFor(stats, date), 'lost');
   settleAbandonedGame(loadStats());
@@ -98,10 +108,12 @@ test('an older cached client carrying the revision to tomorrow cannot unlock ext
   assert.equal(saved.wins, 7);
 });
 
-test('stale pending metadata on another day settles using the ordinary lock', () => {
+test('stale pending metadata on another day settles one life without reopening a locked day', () => {
   saved = { ...legacy(), lastRevision: 1, pending: '2026-10-18', pendingRevision: 1 };
   const stats = settleAbandonedGame(loadStats());
-  assert.equal(stats.lastRevision, 0);
-  assert.equal(resultFor(stats, '2026-10-18'), 'lost');
-  assert.equal(stats.losses, 4);
+  assert.equal(stats.attemptsDate, '2026-10-18');
+  assert.equal(stats.attemptsUsed, 1);
+  assert.equal(stats.attemptsRevision, 0);
+  assert.equal(resultFor(stats, '2026-10-18'), null);
+  assert.equal(stats.losses, 3);
 });

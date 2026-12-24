@@ -11,12 +11,24 @@ mkdirSync('tests/output/team-modes', { recursive: true });
 const rom = new Uint8Array(gunzipSync(readFileSync(`web/game/dailyred${process.env.DAILYRED_ROM_LANGUAGE === 'es' ? '-es' : ''}.gba.gz`)));
 assert(findConfigOffset(rom) >= 0);
 assert.throws(() => injectConfig(rom, { seed: 42, teamMode: 'dragon' }), /Unknown team mode/);
-assert.throws(() => injectConfig(new TextEncoder().encode('DAILYRED-CONF-V2'), { seed: 42 }), /Rebuild/);
+assert.throws(() => injectConfig(new TextEncoder().encode('DAILYRED-CONF-V3'), { seed: 42 }), /Rebuild/);
 const original = rom.slice();
-const configured = injectConfig(rom, { seed: 42, teamMode: 'water', daily: true, wins: 7, battles: 10 });
+const configured = injectConfig(rom, { seed: 42, teamMode: 'water', daily: true, wins: 7, battles: 10, livesLeft: 3 });
 const offset = findConfigOffset(configured);
 assert.equal(configured[offset + 9], 2);
+assert.equal(configured[offset + 10], 3);
 assert.deepEqual(rom, original);
+
+const EXPECTED_TRAINERS = {
+  blue: ['HERACROSS', 'ALAKAZAM', 'TYRANITAR', 'EXEGGUTOR', 'GYARADOS', 'CHARIZARD'],
+  blaine: ['NINETALES', 'RAPIDASH', 'MAGCARGO', 'TORKOAL', 'MAGMAR', 'ARCANINE'],
+  giovanni: ['DUGTRIO', 'PERSIAN', 'NIDOQUEEN', 'NIDOKING', 'KANGASKHAN', 'RHYDON'],
+  lance: ['GYARADOS', 'KINGDRA', 'CHARIZARD', 'AERODACTYL', 'DRAGONITE', 'DRAGONITE'],
+  steven: ['SKARMORY', 'CLAYDOL', 'AGGRON', 'CRADILY', 'ARMALDO', 'METAGROSS'],
+  wallace: ['WAILORD', 'TENTACRUEL', 'LUDICOLO', 'WHISCASH', 'GYARADOS', 'MILOTIC'],
+  sidney: ['MIGHTYENA', 'SHIFTRY', 'CACTURNE', 'CRAWDAUNT', 'SHARPEDO', 'ABSOL'],
+  drake: ['SHELGON', 'ALTARIA', 'KINGDRA', 'FLYGON', 'FLYGON', 'SALAMENCE'],
+};
 
 const server = await startServer();
 const browser = await launchBrowser();
@@ -54,7 +66,22 @@ try {
   const page = await browser.newPage();
   const repeatSeed = seeds.includes(42) ? 42 : seeds[0];
   for (const mode of Object.keys(MODES)) assert.equal(await generate(page, mode, repeatSeed), keys.get(`${mode}/${repeatSeed}`), `deterministic ${mode}`);
+  for (const [trainer, expectedSpecies] of Object.entries(EXPECTED_TRAINERS)) {
+    await bootGame(page, server.url, { seed: repeatSeed, teamMode: trainer });
+    const { mem } = await waitFor(page, s => s.inOverworld, { timeoutMs: 60000, what: `${trainer}/${repeatSeed}` });
+    const team = readParty(mem);
+    assert.equal(team.count, 6, `${trainer}: 6 Pokemon`);
+    assert.deepEqual(team.party.map(m => m.speciesName), expectedSpecies, `${trainer}: canonical species`);
+    for (const mon of team.party) {
+      assert.equal(mon.level, 100, `${trainer}/${mon.speciesName}: level 100`);
+      assert.deepEqual(mon.ivs, [31, 31, 31, 31, 31, 31], `${trainer}/${mon.speciesName}: perfect IVs`);
+      assert.equal(mon.evs.reduce((a, b) => a + b, 0), 510, `${trainer}/${mon.speciesName}: 510 EVs`);
+      assert.equal(mon.moves.filter(Boolean).length, 4, `${trainer}/${mon.speciesName}: 4 moves`);
+      assert.notEqual(mon.heldItem, 0, `${trainer}/${mon.speciesName}: held item`);
+    }
+    console.log(`PASS trainer ${trainer}: ${team.party.map(m => m.speciesName).join(', ')}`);
+  }
   // Pool feasibility is exhaustively audited above; ROM boots exercise the normal path.
   await page.screenshot({ path: 'tests/output/team-modes/rom-overworld.png' });
-  console.log(`PASS all seven modes, ${seeds.length} seeds each, full battle-attribute determinism, legal attacks, legendary rolls, configuration versioning`);
+  console.log(`PASS all seven random/type modes + 8 canonical trainer teams, ${seeds.length} seeds each, full battle-attribute determinism, legal attacks, legendary rolls, configuration versioning`);
 } finally { await browser.close(); server.close(); }
