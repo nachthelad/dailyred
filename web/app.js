@@ -34,6 +34,9 @@ const ui = {
   playedResult: $('played-result'),
   playedNext: $('played-next'),
   share: $('share'),
+  copyLink: $('copy-link'),
+  footerShare: $('footer-share'),
+  toast: $('toast'),
   practiceNote: $('practice-note'),
   loadingText: $('loading-text'),
   loadingDetail: $('loading-detail'),
@@ -337,6 +340,47 @@ $('team-choice').addEventListener('keydown', event => {
 });
 onClick(ui.retry, startRun);
 
+let toastTimer = null;
+function showToast(message) {
+  clearTimeout(toastTimer);
+  ui.toast.textContent = message;
+  ui.toast.hidden = false;
+  toastTimer = setTimeout(() => { ui.toast.hidden = true; }, 3000);
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+  }
+  const input = document.createElement('textarea');
+  input.value = text;
+  input.setAttribute('readonly', '');
+  input.style.position = 'fixed';
+  input.style.opacity = '0';
+  document.body.append(input);
+  input.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  input.remove();
+  return ok;
+}
+
+const shareUrl = () => `${location.origin}/`;
+
+onClick(ui.copyLink, async () => {
+  await copyText(shareUrl());
+  showToast(t('linkCopied'));
+});
+
+onClick(ui.footerShare, async () => {
+  const url = shareUrl();
+  await copyText(url);
+  showToast(t('linkCopied'));
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    navigator.share({ title: 'Daily Red', text: t('description'), url }).catch(() => {});
+  }
+});
+
 onClick(ui.share, async () => {
   const date = titleDate || today();
   const result = resultFor(stats, date);
@@ -519,10 +563,12 @@ window.dailyRed = {
 };
 
 applyLanguage();
+ui.copyLink.title = t('copyLink');
 ui.language.addEventListener('click', (event) => {
   const button = event.target.closest('[data-language]');
   if (!button || starting || emu) return;
   setLanguage(button.dataset.language);
+  ui.copyLink.title = t('copyLink');
   button.blur();
   renderTitle();
   showMuted();

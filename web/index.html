@@ -26,7 +26,12 @@
 <body>
   <main class="app" data-state="title">
     <header class="masthead">
-      <h1 class="title">Daily Red</h1>
+      <div class="title-group">
+        <h1 class="title">Daily Red</h1>
+        <button id="copy-link" class="language-button copy-link-button" type="button" aria-label="Copy link" title="Copy link" data-i18n-aria="copyLink">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l2.92-2.92a5 5 0 0 0-7.07-7.07L11.7 5.24M14 11a5 5 0 0 0-7.54-.54L3.54 13.38a5 5 0 0 0 7.07 7.07l1.68-1.68" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
       <div class="header-actions">
       <div id="language" class="language-control" role="group" aria-label="Language" data-i18n-aria="language">
         <button class="language-button" type="button" data-language="es" aria-label="Español" title="Español" aria-pressed="false"><img src="flags/es.svg" width="26" height="18" alt=""></button>
@@ -197,6 +202,7 @@
     <footer class="footer">
       <p><span data-i18n="creator">Daily Red created by</span> <a href="https://github.com/amoi-builds/dailyred">amoi-builds</a>.</p>
       <p><span data-i18n="adaptation">by</span> <a href="https://nachthelad.com.ar">nachthelad</a>.</p>
+      <p><button id="footer-share" class="footer-share-link" type="button" data-i18n="shareFriends">Share with friends</button></p>
       <p data-i18n="disclaimer">Daily Red is a free, unofficial fan project. It isn't affiliated with or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and all game content are © Nintendo, Creatures Inc. and GAME FREAK inc.</p>
       <p><a href="licenses.txt" data-i18n="licenses">Licenses</a> · <a href="https://github.com/nachthelad/dailyred" data-i18n="source">Source</a> · <a href="translation-credits.txt" data-i18n="credits">Translation credits</a></p>
       <div class="footer-support">
@@ -204,5 +210,6 @@
       </div>
     </footer>
   </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
