@@ -49,15 +49,15 @@ export async function launchBrowser({ headless = true } = {}) {
 // default the game deals a new team after each battle; daily: true plays the
 // website's daily game instead (one battle, starting from wins / battles).
 // The emulator instance is exposed as window.emu.
-export async function bootGame(page, baseUrl, { seed, daily = false, wins = 0, battles = 0, teamMode = 'random' } = {}) {
+export async function bootGame(page, baseUrl, { seed, daily = false, wins = 0, battles = 0, teamMode = 'random', livesLeft = 1, bossId = 'red' } = {}) {
   await page.goto(`${baseUrl}/__test__`);
   await page.setContent('<canvas id="screen" width="480" height="320" style="display:block"></canvas>');
-  await page.evaluate(async ({ seed, daily, wins, battles, language, teamMode }) => {
+  await page.evaluate(async ({ seed, daily, wins, battles, language, teamMode, livesLeft, bossId }) => {
     const { Nostalgist } = await import('/vendor/nostalgist.js');
     const { injectConfig } = await import('/rom-config.js');
     const { loadGameFiles } = await import('/game-files.js');
     const files = await loadGameFiles(undefined, language);
-    const rom = seed ? injectConfig(files.rom, { seed, daily, wins, battles, teamMode }) : files.rom;
+    const rom = seed ? injectConfig(files.rom, { seed, daily, wins, battles, teamMode, livesLeft, bossId }) : files.rom;
     window.emu = await Nostalgist.launch({
       core: 'mgba',
       element: document.getElementById('screen'),
@@ -66,7 +66,7 @@ export async function bootGame(page, baseUrl, { seed, daily = false, wins = 0, b
       resolveCoreWasm: () => files.coreWasm,
       retroarchConfig: { savestate_file_compression: false, savestate_thumbnail_enable: false },
     });
-  }, { seed, daily, wins, battles, teamMode, language: process.env.DAILYRED_ROM_LANGUAGE || 'en' });
+  }, { seed, daily, wins, battles, teamMode, livesLeft, bossId, language: process.env.DAILYRED_ROM_LANGUAGE || 'en' });
 }
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -264,19 +264,25 @@ export async function forceLoss(page) {
   ]);
 }
 
-// From the start tile: climb to RED, talk, and wait for the battle's turn menu.
-export async function startRedBattle(page) {
-  await walkTo(page, [[9, 12]]);
+// From the start tile: walk straight north to stand right below a boss, talk,
+// and wait for the battle's turn menu.
+export async function startBossBattle(page, x, y) {
+  await walkTo(page, [[x, y]]);
   await face(page, 'up');
   await press(page, 'a');
-  for (let i = 0; i < 20 && !(await getStatus(page)).inBattle; i++) {
+  for (let i = 0; i < 24 && !(await getStatus(page)).inBattle; i++) {
     await sleep(500);
     await press(page, 'a');
   }
-  if (!(await getStatus(page)).inBattle) throw new Error('battle did not start');
+  if (!(await getStatus(page)).inBattle) throw new Error(`battle did not start at (${x},${y})`);
   for (let i = 0; i < 12; i++) { await sleep(700); await press(page, 'a'); }
   await press(page, 'b'); // back out of FIGHT if we entered it
   await sleep(500);
+}
+
+// From the start tile: climb to RED, talk, and wait for the battle's turn menu.
+export async function startRedBattle(page) {
+  await startBossBattle(page, 9, 12);
 }
 
 // The game's status block for the website (sStatus in src/dailyred.c), found

@@ -19,7 +19,8 @@ const assets = [
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'app.js', 'daily.js', 'favicon.svg', 'game-files.js', 'game-link.js', 'i18n.js',
   'index.html', 'licenses.txt', 'rom-config.js', 'style.css', 'translation-credits.txt',
-  'flags/es.svg', 'flags/en.svg', 'game/dailyred-es.gba.gz', 'game/dailyred.gba.gz', 'game/red.png',
+  'flags/es.svg', 'flags/en.svg', 'game/dailyred-es.gba.gz', 'game/dailyred.gba.gz',
+  'game/red.png', 'game/blue.png', 'game/lance.png', 'game/lorelei.png', 'game/bruno.png', 'game/agatha.png', 'game/giovanni.png',
   'vendor/mgba_libretro.js', 'vendor/mgba_libretro.wasm', 'vendor/nostalgist.js',
   'vendor/nostalgist.LICENSE.txt', 'vendor/pixelify-sans.OFL.txt', 'vendor/pixelify-sans.woff2',
 ];

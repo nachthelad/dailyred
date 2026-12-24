@@ -1,5 +1,5 @@
 diff --git a/data/event_scripts.s b/data/event_scripts.s
-index 88d7594..9b6bbdc 100644
+index 88d7594..8494609 100644
 --- a/data/event_scripts.s
 +++ b/data/event_scripts.s
 @@ -24,6 +24,7 @@
@@ -10,15 +10,21 @@ index 88d7594..9b6bbdc 100644
  #include "constants/map_scripts.h"
  #include "constants/cable_club.h"
  #include "constants/field_tasks.h"
-@@ -213,6 +214,7 @@ gStdScriptsEnd::
+@@ -213,6 +214,13 @@ gStdScriptsEnd::
  	.include "data/maps/SixIsland_DottedHole_B3F/scripts.inc"
  	.include "data/maps/SixIsland_DottedHole_B4F/scripts.inc"
  	.include "data/maps/SixIsland_DottedHole_SapphireRoom/scripts.inc"
 +	.include "data/maps/DailyRed_Summit/scripts.inc"
++	.include "data/maps/DailyRed_Blue/scripts.inc"
++	.include "data/maps/DailyRed_Lance/scripts.inc"
++	.include "data/maps/DailyRed_Lorelei/scripts.inc"
++	.include "data/maps/DailyRed_Bruno/scripts.inc"
++	.include "data/maps/DailyRed_Agatha/scripts.inc"
++	.include "data/maps/DailyRed_Giovanni/scripts.inc"
  	.include "data/maps/SixIsland_PatternBush/scripts.inc"
  	.include "data/maps/SixIsland_AlteringCave/scripts.inc"
  	.include "data/maps/NavelRock_Exterior/scripts.inc"
-@@ -600,6 +602,7 @@ gStdScriptsEnd::
+@@ -600,6 +608,7 @@ gStdScriptsEnd::
  	.include "data/maps/FourIsland_IcefallCave_Back/text.inc"
  	.include "data/maps/FiveIsland_RocketWarehouse/text.inc"
  	.include "data/maps/SixIsland_DottedHole_SapphireRoom/text.inc"
@@ -73,6 +79,372 @@ index 41d0eb1..00b884c 100644
      }
    ]
  }
+diff --git a/data/maps/DailyRed_Agatha/map.json b/data/maps/DailyRed_Agatha/map.json
+new file mode 100644
+index 0000000..ca7bb74
+--- /dev/null
++++ b/data/maps/DailyRed_Agatha/map.json
+@@ -0,0 +1,37 @@
++{
++  "id": "MAP_DAILY_RED_AGATHA",
++  "name": "DailyRed_Agatha",
++  "layout": "LAYOUT_POKEMON_LEAGUE_AGATHAS_ROOM",
++  "music": "MUS_POKE_TOWER",
++  "region_map_section": "MAPSEC_POKEMON_LEAGUE",
++  "requires_flash": false,
++  "weather": "WEATHER_NONE",
++  "map_type": "MAP_TYPE_INDOOR",
++  "allow_cycling": false,
++  "allow_escaping": false,
++  "allow_running": false,
++  "show_map_name": false,
++  "floor_number": 0,
++  "battle_scene": "MAP_BATTLE_SCENE_AGATHA",
++  "connections": null,
++  "object_events": [
++    {
++      "local_id": "LOCALID_DAILYRED_AGATHA",
++      "type": "object",
++      "graphics_id": "OBJ_EVENT_GFX_AGATHA",
++      "x": 6,
++      "y": 5,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "DailyRed_Agatha_EventScript_Boss",
++      "flag": "0"
++    }
++  ],
++  "warp_events": [],
++  "coord_events": [],
++  "bg_events": []
++}
+diff --git a/data/maps/DailyRed_Agatha/scripts.inc b/data/maps/DailyRed_Agatha/scripts.inc
+new file mode 100644
+index 0000000..243f3df
+--- /dev/null
++++ b/data/maps/DailyRed_Agatha/scripts.inc
+@@ -0,0 +1,12 @@
++DailyRed_Agatha_MapScripts::
++	.byte 0
++
++DailyRed_Agatha_EventScript_Boss::
++	lock
++	faceplayer
++	textcolor NPC_TEXT_COLOR_FEMALE
++	msgbox DailyRed_Summit_Text_AgathaIntro
++	special DailyRed_OnBattleStart
++	trainerbattle_earlyrival TRAINER_DAILYRED_AGATHA, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_AgathaDefeat, DailyRed_Summit_Text_AgathaVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
+diff --git a/data/maps/DailyRed_Blue/map.json b/data/maps/DailyRed_Blue/map.json
+new file mode 100644
+index 0000000..7b112fc
+--- /dev/null
++++ b/data/maps/DailyRed_Blue/map.json
+@@ -0,0 +1,37 @@
++{
++  "id": "MAP_DAILY_RED_BLUE",
++  "name": "DailyRed_Blue",
++  "layout": "LAYOUT_POKEMON_LEAGUE_CHAMPIONS_ROOM",
++  "music": "MUS_VICTORY_ROAD",
++  "region_map_section": "MAPSEC_POKEMON_LEAGUE",
++  "requires_flash": false,
++  "weather": "WEATHER_NONE",
++  "map_type": "MAP_TYPE_INDOOR",
++  "allow_cycling": false,
++  "allow_escaping": false,
++  "allow_running": false,
++  "show_map_name": false,
++  "floor_number": 0,
++  "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
++  "connections": null,
++  "object_events": [
++    {
++      "local_id": "LOCALID_DAILYRED_BLUE",
++      "type": "object",
++      "graphics_id": "OBJ_EVENT_GFX_BLUE",
++      "x": 6,
++      "y": 8,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "DailyRed_Blue_EventScript_Boss",
++      "flag": "0"
++    }
++  ],
++  "warp_events": [],
++  "coord_events": [],
++  "bg_events": []
++}
+diff --git a/data/maps/DailyRed_Blue/scripts.inc b/data/maps/DailyRed_Blue/scripts.inc
+new file mode 100644
+index 0000000..e423f3f
+--- /dev/null
++++ b/data/maps/DailyRed_Blue/scripts.inc
+@@ -0,0 +1,12 @@
++DailyRed_Blue_MapScripts::
++	.byte 0
++
++DailyRed_Blue_EventScript_Boss::
++	lock
++	faceplayer
++	textcolor NPC_TEXT_COLOR_MALE
++	msgbox DailyRed_Summit_Text_BlueIntro
++	special DailyRed_OnBattleStart
++	trainerbattle_earlyrival TRAINER_DAILYRED_BLUE, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_BlueDefeat, DailyRed_Summit_Text_BlueVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
+diff --git a/data/maps/DailyRed_Bruno/map.json b/data/maps/DailyRed_Bruno/map.json
+new file mode 100644
+index 0000000..ce217d2
+--- /dev/null
++++ b/data/maps/DailyRed_Bruno/map.json
+@@ -0,0 +1,37 @@
++{
++  "id": "MAP_DAILY_RED_BRUNO",
++  "name": "DailyRed_Bruno",
++  "layout": "LAYOUT_POKEMON_LEAGUE_BRUNOS_ROOM",
++  "music": "MUS_ROCKET_HIDEOUT",
++  "region_map_section": "MAPSEC_POKEMON_LEAGUE",
++  "requires_flash": false,
++  "weather": "WEATHER_NONE",
++  "map_type": "MAP_TYPE_INDOOR",
++  "allow_cycling": false,
++  "allow_escaping": false,
++  "allow_running": false,
++  "show_map_name": false,
++  "floor_number": 0,
++  "battle_scene": "MAP_BATTLE_SCENE_BRUNO",
++  "connections": null,
++  "object_events": [
++    {
++      "local_id": "LOCALID_DAILYRED_BRUNO",
++      "type": "object",
++      "graphics_id": "OBJ_EVENT_GFX_BRUNO",
++      "x": 6,
++      "y": 5,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "DailyRed_Bruno_EventScript_Boss",
++      "flag": "0"
++    }
++  ],
++  "warp_events": [],
++  "coord_events": [],
++  "bg_events": []
++}
+diff --git a/data/maps/DailyRed_Bruno/scripts.inc b/data/maps/DailyRed_Bruno/scripts.inc
+new file mode 100644
+index 0000000..23740c7
+--- /dev/null
++++ b/data/maps/DailyRed_Bruno/scripts.inc
+@@ -0,0 +1,12 @@
++DailyRed_Bruno_MapScripts::
++	.byte 0
++
++DailyRed_Bruno_EventScript_Boss::
++	lock
++	faceplayer
++	textcolor NPC_TEXT_COLOR_MALE
++	msgbox DailyRed_Summit_Text_BrunoIntro
++	special DailyRed_OnBattleStart
++	trainerbattle_earlyrival TRAINER_DAILYRED_BRUNO, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_BrunoDefeat, DailyRed_Summit_Text_BrunoVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
+diff --git a/data/maps/DailyRed_Giovanni/map.json b/data/maps/DailyRed_Giovanni/map.json
+new file mode 100644
+index 0000000..d4b3d93
+--- /dev/null
++++ b/data/maps/DailyRed_Giovanni/map.json
+@@ -0,0 +1,37 @@
++{
++  "id": "MAP_DAILY_RED_GIOVANNI",
++  "name": "DailyRed_Giovanni",
++  "layout": "LAYOUT_VIRIDIAN_CITY_GYM",
++  "music": "MUS_GYM",
++  "region_map_section": "MAPSEC_VIRIDIAN_CITY",
++  "requires_flash": false,
++  "weather": "WEATHER_NONE",
++  "map_type": "MAP_TYPE_INDOOR",
++  "allow_cycling": false,
++  "allow_escaping": false,
++  "allow_running": false,
++  "show_map_name": false,
++  "floor_number": 0,
++  "battle_scene": "MAP_BATTLE_SCENE_GYM",
++  "connections": null,
++  "object_events": [
++    {
++      "local_id": "LOCALID_DAILYRED_GIOVANNI",
++      "type": "object",
++      "graphics_id": "OBJ_EVENT_GFX_GIOVANNI",
++      "x": 2,
++      "y": 2,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "DailyRed_Giovanni_EventScript_Boss",
++      "flag": "0"
++    }
++  ],
++  "warp_events": [],
++  "coord_events": [],
++  "bg_events": []
++}
+diff --git a/data/maps/DailyRed_Giovanni/scripts.inc b/data/maps/DailyRed_Giovanni/scripts.inc
+new file mode 100644
+index 0000000..c60be87
+--- /dev/null
++++ b/data/maps/DailyRed_Giovanni/scripts.inc
+@@ -0,0 +1,12 @@
++DailyRed_Giovanni_MapScripts::
++	.byte 0
++
++DailyRed_Giovanni_EventScript_Boss::
++	lock
++	faceplayer
++	textcolor NPC_TEXT_COLOR_MALE
++	msgbox DailyRed_Summit_Text_GiovanniIntro
++	special DailyRed_OnBattleStart
++	trainerbattle_earlyrival TRAINER_DAILYRED_GIOVANNI, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_GiovanniDefeat, DailyRed_Summit_Text_GiovanniVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
+diff --git a/data/maps/DailyRed_Lance/map.json b/data/maps/DailyRed_Lance/map.json
+new file mode 100644
+index 0000000..0d83cf0
+--- /dev/null
++++ b/data/maps/DailyRed_Lance/map.json
+@@ -0,0 +1,37 @@
++{
++  "id": "MAP_DAILY_RED_LANCE",
++  "name": "DailyRed_Lance",
++  "layout": "LAYOUT_POKEMON_LEAGUE_LANCES_ROOM",
++  "music": "MUS_VICTORY_ROAD",
++  "region_map_section": "MAPSEC_POKEMON_LEAGUE",
++  "requires_flash": false,
++  "weather": "WEATHER_NONE",
++  "map_type": "MAP_TYPE_INDOOR",
++  "allow_cycling": false,
++  "allow_escaping": false,
++  "allow_running": false,
++  "show_map_name": false,
++  "floor_number": 0,
++  "battle_scene": "MAP_BATTLE_SCENE_LANCE",
++  "connections": null,
++  "object_events": [
++    {
++      "local_id": "LOCALID_DAILYRED_LANCE",
++      "type": "object",
++      "graphics_id": "OBJ_EVENT_GFX_LANCE",
++      "x": 6,
++      "y": 8,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "DailyRed_Lance_EventScript_Boss",
++      "flag": "0"
++    }
++  ],
++  "warp_events": [],
++  "coord_events": [],
++  "bg_events": []
++}
+diff --git a/data/maps/DailyRed_Lance/scripts.inc b/data/maps/DailyRed_Lance/scripts.inc
+new file mode 100644
+index 0000000..1bc5d01
+--- /dev/null
++++ b/data/maps/DailyRed_Lance/scripts.inc
+@@ -0,0 +1,12 @@
++DailyRed_Lance_MapScripts::
++	.byte 0
++
++DailyRed_Lance_EventScript_Boss::
++	lock
++	faceplayer
++	textcolor NPC_TEXT_COLOR_MALE
++	msgbox DailyRed_Summit_Text_LanceIntro
++	special DailyRed_OnBattleStart
++	trainerbattle_earlyrival TRAINER_DAILYRED_LANCE, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_LanceDefeat, DailyRed_Summit_Text_LanceVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
+diff --git a/data/maps/DailyRed_Lorelei/map.json b/data/maps/DailyRed_Lorelei/map.json
+new file mode 100644
+index 0000000..a0b94af
+--- /dev/null
++++ b/data/maps/DailyRed_Lorelei/map.json
+@@ -0,0 +1,37 @@
++{
++  "id": "MAP_DAILY_RED_LORELEI",
++  "name": "DailyRed_Lorelei",
++  "layout": "LAYOUT_POKEMON_LEAGUE_LORELEIS_ROOM",
++  "music": "MUS_GYM",
++  "region_map_section": "MAPSEC_POKEMON_LEAGUE",
++  "requires_flash": false,
++  "weather": "WEATHER_NONE",
++  "map_type": "MAP_TYPE_INDOOR",
++  "allow_cycling": false,
++  "allow_escaping": false,
++  "allow_running": false,
++  "show_map_name": false,
++  "floor_number": 0,
++  "battle_scene": "MAP_BATTLE_SCENE_LORELEI",
++  "connections": null,
++  "object_events": [
++    {
++      "local_id": "LOCALID_DAILYRED_LORELEI",
++      "type": "object",
++      "graphics_id": "OBJ_EVENT_GFX_LORELEI",
++      "x": 6,
++      "y": 5,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "DailyRed_Lorelei_EventScript_Boss",
++      "flag": "0"
++    }
++  ],
++  "warp_events": [],
++  "coord_events": [],
++  "bg_events": []
++}
+diff --git a/data/maps/DailyRed_Lorelei/scripts.inc b/data/maps/DailyRed_Lorelei/scripts.inc
+new file mode 100644
+index 0000000..e1c10dc
+--- /dev/null
++++ b/data/maps/DailyRed_Lorelei/scripts.inc
+@@ -0,0 +1,12 @@
++DailyRed_Lorelei_MapScripts::
++	.byte 0
++
++DailyRed_Lorelei_EventScript_Boss::
++	lock
++	faceplayer
++	textcolor NPC_TEXT_COLOR_FEMALE
++	msgbox DailyRed_Summit_Text_LoreleiIntro
++	special DailyRed_OnBattleStart
++	trainerbattle_earlyrival TRAINER_DAILYRED_LORELEI, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_LoreleiDefeat, DailyRed_Summit_Text_LoreleiVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
 diff --git a/data/maps/DailyRed_Summit/map.json b/data/maps/DailyRed_Summit/map.json
 new file mode 100644
 index 0000000..6317762
@@ -118,14 +490,14 @@ index 0000000..6317762
 +}
 diff --git a/data/maps/DailyRed_Summit/scripts.inc b/data/maps/DailyRed_Summit/scripts.inc
 new file mode 100644
-index 0000000..b7b066b
+index 0000000..1f64756
 --- /dev/null
 +++ b/data/maps/DailyRed_Summit/scripts.inc
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,141 @@
 +DailyRed_Summit_MapScripts::
 +	.byte 0
 +
-+@ Talking to RED starts the battle. TRAINER_BATTLE_EARLY_RIVAL with
++@ Talking to a boss starts the battle. TRAINER_BATTLE_EARLY_RIVAL with
 +@ RIVAL_BATTLE_HEAL_AFTER lets the player lose without whiting out, and sets
 +@ VAR_RESULT to TRUE if they lost. The DailyRed_On* specials tell the website
 +@ how the battle is going (see src/dailyred.c).
@@ -136,11 +508,17 @@ index 0000000..b7b066b
 +	msgbox DailyRed_Summit_Text_RedIntro
 +	special DailyRed_OnBattleStart
 +	trainerbattle_earlyrival TRAINER_DAILYRED_RED, RIVAL_BATTLE_HEAL_AFTER, DailyRed_Summit_Text_RedDefeat, DailyRed_Summit_Text_RedVictory
++	goto DailyRed_Summit_EventScript_AfterBattle
++	end
++
++@ Shared post-battle flow used by all 7 Daily Red boss rooms.
++DailyRed_Summit_EventScript_AfterBattle::
 +	special DailyRed_OnBattleEnd
 +	addvar VAR_DAILYRED_BATTLES, 1
 +	textcolor NPC_TEXT_COLOR_NEUTRAL
 +	goto_if_eq VAR_RESULT, TRUE, DailyRed_Summit_EventScript_PlayerLost
 +	addvar VAR_DAILYRED_WINS, 1
++	special DailyRed_BufferBossName
 +	playfanfare MUS_OBTAIN_BADGE
 +	message DailyRed_Summit_Text_PlayerWon
 +	waitmessage
@@ -165,7 +543,7 @@ index 0000000..b7b066b
 +	buffernumberstring STR_VAR_2, VAR_DAILYRED_BATTLES
 +	return
 +
-+@ The website's daily game: one battle a day. After the record the screen
++@ The website's daily game: one battle per run. After the record the screen
 +@ fades out and the website closes the game.
 +DailyRed_Summit_EventScript_DailyWin::
 +	msgbox DailyRed_Summit_Text_RecordWin
@@ -195,7 +573,7 @@ index 0000000..b7b066b
 +	closemessage
 +	fadescreen FADE_TO_BLACK
 +	special DailyRed_OnDailyGameOver
-+	@ Keep the script running so the player can't move or talk to RED again
++	@ Keep the script running so the player can't move or talk to the boss again
 +	@ before the website closes the game.
 +DailyRed_Summit_EventScript_DailyGameOverHold::
 +	delay 60
@@ -204,21 +582,65 @@ index 0000000..b7b066b
 +
 +@ Anywhere else (practice runs, desktop emulators): straight into a new run.
 +DailyRed_Summit_EventScript_NextRun::
++	special DailyRed_BufferBossName
 +	msgbox DailyRed_Summit_Text_NextRun
 +	closemessage
 +	fadescreen FADE_TO_BLACK
 +	special DailyRed_StartNextRun
-+	@ Re-entering the map puts the player back at the start and resets RED.
++	specialvar VAR_RESULT, DailyRed_GetBossId
++	switch VAR_RESULT
++	case DAILYRED_BOSS_BLUE, DailyRed_Summit_EventScript_WarpBlue
++	case DAILYRED_BOSS_LANCE, DailyRed_Summit_EventScript_WarpLance
++	case DAILYRED_BOSS_LORELEI, DailyRed_Summit_EventScript_WarpLorelei
++	case DAILYRED_BOSS_BRUNO, DailyRed_Summit_EventScript_WarpBruno
++	case DAILYRED_BOSS_AGATHA, DailyRed_Summit_EventScript_WarpAgatha
++	case DAILYRED_BOSS_GIOVANNI, DailyRed_Summit_EventScript_WarpGiovanni
 +	warpsilent MAP_DAILY_RED_SUMMIT, DAILYRED_START_X, DAILYRED_START_Y
++	waitstate
++	release
++	end
++
++DailyRed_Summit_EventScript_WarpBlue::
++	warpsilent MAP_DAILY_RED_BLUE, DAILYRED_BLUE_START_X, DAILYRED_BLUE_START_Y
++	waitstate
++	release
++	end
++
++DailyRed_Summit_EventScript_WarpLance::
++	warpsilent MAP_DAILY_RED_LANCE, DAILYRED_LANCE_START_X, DAILYRED_LANCE_START_Y
++	waitstate
++	release
++	end
++
++DailyRed_Summit_EventScript_WarpLorelei::
++	warpsilent MAP_DAILY_RED_LORELEI, DAILYRED_LORELEI_START_X, DAILYRED_LORELEI_START_Y
++	waitstate
++	release
++	end
++
++DailyRed_Summit_EventScript_WarpBruno::
++	warpsilent MAP_DAILY_RED_BRUNO, DAILYRED_BRUNO_START_X, DAILYRED_BRUNO_START_Y
++	waitstate
++	release
++	end
++
++DailyRed_Summit_EventScript_WarpAgatha::
++	warpsilent MAP_DAILY_RED_AGATHA, DAILYRED_AGATHA_START_X, DAILYRED_AGATHA_START_Y
++	waitstate
++	release
++	end
++
++DailyRed_Summit_EventScript_WarpGiovanni::
++	warpsilent MAP_DAILY_RED_GIOVANNI, DAILYRED_GIOVANNI_START_X, DAILYRED_GIOVANNI_START_Y
 +	waitstate
 +	release
 +	end
 diff --git a/data/maps/DailyRed_Summit/text.inc b/data/maps/DailyRed_Summit/text.inc
 new file mode 100644
-index 0000000..6a14ae8
+index 0000000..2ecf510
 --- /dev/null
 +++ b/data/maps/DailyRed_Summit/text.inc
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,116 @@
 +DailyRed_Summit_Text_RedIntro::
 +    .string "…\p"
 +    .string "…………$"
@@ -231,8 +653,83 @@ index 0000000..6a14ae8
 +DailyRed_Summit_Text_RedVictory::
 +    .string "…$"
 +
++DailyRed_Summit_Text_BlueIntro::
++    .string "Hey! I was looking forward to\n"
++    .string "seeing you here.\p"
++    .string "I am the most powerful TRAINER\n"
++    .string "in the world!$"
++
++DailyRed_Summit_Text_BlueDefeat::
++    .string "NO! That can't be!\n"
++    .string "You beat my best!$"
++
++DailyRed_Summit_Text_BlueVictory::
++    .string "Smell ya later!$"
++
++DailyRed_Summit_Text_LanceIntro::
++    .string "Ah! I've heard about you.\n"
++    .string "I lead the ELITE FOUR.\p"
++    .string "Dragons are mythical POKéMON.\n"
++    .string "Are you ready to lose?$"
++
++DailyRed_Summit_Text_LanceDefeat::
++    .string "That's it!\n"
++    .string "I hate to admit it, but you are\l"
++    .string "a POKéMON master!$"
++
++DailyRed_Summit_Text_LanceVictory::
++    .string "My dragons still reign supreme!$"
++
++DailyRed_Summit_Text_LoreleiIntro::
++    .string "Welcome to the POKéMON LEAGUE!\n"
++    .string "I am LORELEI of the ELITE FOUR.\p"
++    .string "No one can best me when it comes\n"
++    .string "to icy POKéMON!$"
++
++DailyRed_Summit_Text_LoreleiDefeat::
++    .string "How dare you!\n"
++    .string "You're better than I thought.$"
++
++DailyRed_Summit_Text_LoreleiVictory::
++    .string "Frozen solid! Just as expected.$"
++
++DailyRed_Summit_Text_BrunoIntro::
++    .string "I am BRUNO of the ELITE FOUR!\p"
++    .string "We will grind you down with our\n"
++    .string "superior power! Hoo hah!$"
++
++DailyRed_Summit_Text_BrunoDefeat::
++    .string "Why? How could I lose?$"
++
++DailyRed_Summit_Text_BrunoVictory::
++    .string "Hoo hah! Come back stronger!$"
++
++DailyRed_Summit_Text_AgathaIntro::
++    .string "I am AGATHA of the ELITE FOUR.\p"
++    .string "I'll show you how a real TRAINER\n"
++    .string "battles!$"
++
++DailyRed_Summit_Text_AgathaDefeat::
++    .string "Woo-hoo!\n"
++    .string "You're something special, child!$"
++
++DailyRed_Summit_Text_AgathaVictory::
++    .string "Heh! Not nearly tough enough!$"
++
++DailyRed_Summit_Text_GiovanniIntro::
++    .string "Fwahahaha! Welcome to my hideout!\p"
++    .string "I am GIOVANNI, the VIRIDIAN GYM\n"
++    .string "LEADER. Face my true power!$"
++
++DailyRed_Summit_Text_GiovanniDefeat::
++    .string "Ha! That was a truly intense\n"
++    .string "fight. You have won!$"
++
++DailyRed_Summit_Text_GiovanniVictory::
++    .string "Fwahahaha! You stand no chance!$"
++
 +DailyRed_Summit_Text_PlayerWon::
-+    .string "You defeated RED!$"
++    .string "You defeated {STR_VAR_3}!$"
 +
 +DailyRed_Summit_Text_PlayerLost::
 +    .string "Your team was wiped out…$"
@@ -259,9 +756,9 @@ index 0000000..6a14ae8
 +    .string "Record: {STR_VAR_1} win(s) in\n"
 +    .string "{STR_VAR_2} battle(s).\p"
 +    .string "A new team of six is ready.\n"
-+    .string "Climb back up and face RED!$"
++    .string "Step forward and face {STR_VAR_3}!$"
 diff --git a/data/maps/map_groups.json b/data/maps/map_groups.json
-index 8c382f5..cae2f25 100644
+index 8c382f5..2ddd63a 100644
 --- a/data/maps/map_groups.json
 +++ b/data/maps/map_groups.json
 @@ -174,7 +174,8 @@
@@ -274,11 +771,26 @@ index 8c382f5..cae2f25 100644
    ],
    "gMapGroup_SpecialArea": [
      "NavelRock_Exterior",
+@@ -236,7 +237,13 @@
+     "BirthIsland_Exterior",
+     "OneIsland_KindleRoad_EmberSpa",
+     "BirthIsland_Harbor",
+-    "NavelRock_Harbor"
++    "NavelRock_Harbor",
++    "DailyRed_Blue",
++    "DailyRed_Lance",
++    "DailyRed_Lorelei",
++    "DailyRed_Bruno",
++    "DailyRed_Agatha",
++    "DailyRed_Giovanni"
+   ],
+   "gMapGroup_TownsAndRoutes": [
+     "PalletTown",
 diff --git a/data/specials.inc b/data/specials.inc
-index d880bf6..37996b1 100644
+index d880bf6..bec7b57 100644
 --- a/data/specials.inc
 +++ b/data/specials.inc
-@@ -452,4 +452,10 @@ gSpecials::
+@@ -452,4 +452,12 @@ gSpecials::
  	def_special UpdateLoreleiDollCollection
  	def_special LoopWingFlapSound
  	def_special CreateEnemyEventMon
@@ -288,24 +800,45 @@ index d880bf6..37996b1 100644
 +	def_special DailyRed_OnDailyGameOver
 +	def_special DailyRed_IsDailyGame
 +	def_special DailyRed_GetLivesAfterLoss
++	def_special DailyRed_GetBossId
++	def_special DailyRed_BufferBossName
  gSpecialsEnd::
 diff --git a/include/constants/dailyred.h b/include/constants/dailyred.h
 new file mode 100644
-index 0000000..27c41b2
+index 0000000..43ce836
 --- /dev/null
 +++ b/include/constants/dailyred.h
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,32 @@
 +#ifndef GUARD_CONSTANTS_DAILYRED_H
 +#define GUARD_CONSTANTS_DAILYRED_H
 +
 +// Daily Red constants shared by C code and map scripts.
 +
-+// Where the player stands at the start of each run on MAP_DAILY_RED_SUMMIT:
-+// on the platform at the foot of the stairs. RED stands at the tip of the
-+// peak at (9, 11), facing out over the drop (see
-+// data/maps/DailyRed_Summit/map.json).
-+#define DAILYRED_START_X 9
-+#define DAILYRED_START_Y 18
++// Boss indices (must match BOSS_IDS in web/rom-config.js).
++#define DAILYRED_BOSS_RED       0
++#define DAILYRED_BOSS_BLUE      1
++#define DAILYRED_BOSS_LANCE     2
++#define DAILYRED_BOSS_LORELEI   3
++#define DAILYRED_BOSS_BRUNO     4
++#define DAILYRED_BOSS_AGATHA    5
++#define DAILYRED_BOSS_GIOVANNI  6
++#define DAILYRED_BOSS_COUNT     7
++
++// Spawn coordinates for each boss room (5-7 tiles south of the boss, facing north).
++#define DAILYRED_START_X          9
++#define DAILYRED_START_Y          18
++#define DAILYRED_BLUE_START_X     6
++#define DAILYRED_BLUE_START_Y     13
++#define DAILYRED_LANCE_START_X    6
++#define DAILYRED_LANCE_START_Y    13
++#define DAILYRED_LORELEI_START_X  6
++#define DAILYRED_LORELEI_START_Y  10
++#define DAILYRED_BRUNO_START_X    6
++#define DAILYRED_BRUNO_START_Y    10
++#define DAILYRED_AGATHA_START_X   6
++#define DAILYRED_AGATHA_START_Y   10
++#define DAILYRED_GIOVANNI_START_X 2
++#define DAILYRED_GIOVANNI_START_Y 7
 +
 +#endif // GUARD_CONSTANTS_DAILYRED_H
 diff --git a/include/constants/event_objects.h b/include/constants/event_objects.h
@@ -325,22 +858,28 @@ index 9d8c514..2bddf55 100644
  // These are dynamic object gfx ids.
  // They correspond with the values of the VAR_OBJ_GFX_ID_X vars.
 diff --git a/include/constants/opponents.h b/include/constants/opponents.h
-index 3b893f2..22aae86 100644
+index 3b893f2..deb3b08 100644
 --- a/include/constants/opponents.h
 +++ b/include/constants/opponents.h
-@@ -746,12 +746,14 @@
+@@ -746,12 +746,20 @@
  #define TRAINER_CHAMPION_REMATCH_BULBASAUR       740
  #define TRAINER_CHAMPION_REMATCH_CHARMANDER      741
  #define TRAINER_CUE_BALL_PAXTON                  742
-+// Daily Red: the boss (see src/dailyred_boss.c).
++// Daily Red: the 7 Kanto bosses (see src/dailyred_boss.c).
 +#define TRAINER_DAILYRED_RED                     743
++#define TRAINER_DAILYRED_BLUE                    744
++#define TRAINER_DAILYRED_LANCE                   745
++#define TRAINER_DAILYRED_LORELEI                 746
++#define TRAINER_DAILYRED_BRUNO                   747
++#define TRAINER_DAILYRED_AGATHA                  748
++#define TRAINER_DAILYRED_GIOVANNI                749
  
  // NOTE: Because each Trainer uses a flag to determine when they are defeated, there is 
  //       only space for 25 additional trainers before trainer flag space overflows.
  //       MAX_TRAINERS_COUNT can be increased but will take up additional saveblock space
  
 -#define NUM_TRAINERS                             743
-+#define NUM_TRAINERS                             744
++#define NUM_TRAINERS                             750
  #define MAX_TRAINERS_COUNT                       768
  
  #endif  // GUARD_CONSTANTS_OPPONENTS_H
@@ -361,10 +900,10 @@ index 5c7bbf8..e477fa9 100644
  #define VAR_0x402D                         0x402D
 diff --git a/include/dailyred.h b/include/dailyred.h
 new file mode 100644
-index 0000000..e42dca2
+index 0000000..466586f
 --- /dev/null
 +++ b/include/dailyred.h
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,69 @@
 +#ifndef GUARD_DAILYRED_H
 +#define GUARD_DAILYRED_H
 +
@@ -401,10 +940,10 @@ index 0000000..e42dca2
 +    DAILYRED_TRAINER_DRAKE,
 +};
 +
-+// The boss team (species, IVs, items, moves) and its EV spreads.
-+// Edit src/dailyred_boss.c to change it.
-+extern const struct TrainerMonItemCustomMoves gDailyRedBossParty[DAILYRED_BOSS_PARTY_SIZE];
-+extern const u8 gDailyRedBossEVs[DAILYRED_BOSS_PARTY_SIZE][NUM_STATS];
++// The 7 Kanto boss teams (species, IVs, items, moves) and EV spreads.
++// Edit src/dailyred_boss.c to change them.
++extern const struct TrainerMonItemCustomMoves gDailyRedBossParties[DAILYRED_BOSS_COUNT][DAILYRED_BOSS_PARTY_SIZE];
++extern const u8 gDailyRedBossEVs[DAILYRED_BOSS_COUNT][DAILYRED_BOSS_PARTY_SIZE][NUM_STATS];
 +
 +// Canonical playable trainer teams (src/dailyred_trainers.c).
 +extern const struct TrainerMonItemCustomMoves gDailyRedTrainerTeams[DAILYRED_TRAINER_TEAM_COUNT][PARTY_SIZE];
@@ -412,6 +951,7 @@ index 0000000..e42dca2
 +// src/dailyred.c
 +bool8 DailyRed_HasInjectedSeed(void);
 +u8 DailyRed_GetTeamMode(void);
++u16 DailyRed_GetBossId(void);
 +void CB2_DailyRed_StartFromCopyright(void);
 +void CB2_DailyRed_StartFromTitle(void);
 +void DailyRed_InitNewGame(void);
@@ -421,7 +961,13 @@ index 0000000..e42dca2
 +void DailyRed_OnDailyGameOver(void);
 +u16 DailyRed_IsDailyGame(void);
 +u16 DailyRed_GetLivesAfterLoss(void);
-+void DailyRed_ApplyBossEVs(struct Pokemon *party, u8 partySize);
++void DailyRed_BufferBossName(void);
++void DailyRed_ApplyBossEVs(struct Pokemon *party, u8 partySize, u16 trainerNum);
++
++// src/dailyred_boss.c
++void DailyRed_SetBossWarpDestination(u8 bossId);
++s8 DailyRed_GetBossIndexByTrainer(u16 trainerNum);
++const u8 *DailyRed_GetBossName(u8 bossId);
 +
 +// src/dailyred_team.c
 +void DailyRed_GenerateTeam(struct Pokemon *party, u32 *rngState);
@@ -454,7 +1000,7 @@ index 36fc9a5..f7a15bf 100644
      else // exp bar
      {
 diff --git a/src/battle_main.c b/src/battle_main.c
-index 64c9e59..9ade275 100644
+index 64c9e59..b3df063 100644
 --- a/src/battle_main.c
 +++ b/src/battle_main.c
 @@ -42,6 +42,7 @@
@@ -470,9 +1016,9 @@ index 64c9e59..9ade275 100644
  
          gBattleTypeFlags |= gTrainers[trainerNum].doubleBattle;
 +
-+        // Daily Red: vanilla trainer parties have no EVs, but RED gets his.
-+        if (trainerNum == TRAINER_DAILYRED_RED)
-+            DailyRed_ApplyBossEVs(party, gTrainers[trainerNum].partySize);
++        // Daily Red: vanilla trainer parties have no EVs, but the 7 bosses get theirs.
++        if (trainerNum >= TRAINER_DAILYRED_RED && trainerNum <= TRAINER_DAILYRED_GIOVANNI)
++            DailyRed_ApplyBossEVs(party, gTrainers[trainerNum].partySize, trainerNum);
      }
  
      return gTrainers[trainerNum].partySize;
@@ -505,10 +1051,10 @@ index 6d62084..44f97e4 100644
      DoTrainerBattle();
 diff --git a/src/dailyred.c b/src/dailyred.c
 new file mode 100644
-index 0000000..74e02ca
+index 0000000..a42ad30
 --- /dev/null
 +++ b/src/dailyred.c
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,255 @@
 +#include "global.h"
 +#include "gflib.h"
 +#include "dailyred.h"
@@ -543,12 +1089,12 @@ index 0000000..74e02ca
 +    u8 daily;      // TRUE: the website's daily game (one battle per run, then the game ends)
 +    u8 teamMode;   // 0 random; 1-6 type modes; 7-14 canonical trainer teams
 +    u8 livesLeft;  // daily lives remaining before this battle (1-3; 0 defaults to 1)
-+    u8 padding;
++    u8 bossId;     // 0=red, 1=blue, 2=lance, 3=lorelei, 4=bruno, 5=agatha, 6=giovanni
 +};
 +
 +const struct DailyRedRomConfig gDailyRedRomConfig __attribute__((used, aligned(4))) =
 +{
-+    .magic = {'D', 'A', 'I', 'L', 'Y', 'R', 'E', 'D', '-', 'C', 'O', 'N', 'F', '-', 'V', '4'},
++    .magic = {'D', 'A', 'I', 'L', 'Y', 'R', 'E', 'D', '-', 'C', 'O', 'N', 'F', '-', 'V', '5'},
 +};
 +
 +// The website reads this from the emulator's memory (web/game-link.js) to
@@ -590,6 +1136,7 @@ index 0000000..74e02ca
 +
 +static const u8 sText_PlayerName[] = _("LEAF");
 +static const u8 sText_RivalName[] = _("RED");
++static const u8 sText_BlueRivalName[] = _("BLUE");
 +
 +// The config is read through volatile pointers: the compiler would otherwise
 +// assume the values are still the zeros the ROM was built with.
@@ -607,6 +1154,12 @@ index 0000000..74e02ca
 +{
 +    u8 mode = *(const vu8 *)&gDailyRedRomConfig.teamMode;
 +    return mode < DAILYRED_TEAM_MODE_COUNT ? mode : 0;
++}
++
++u16 DailyRed_GetBossId(void)
++{
++    u8 boss = *(const vu8 *)&gDailyRedRomConfig.bossId;
++    return boss < DAILYRED_BOSS_COUNT ? boss : DAILYRED_BOSS_RED;
 +}
 +
 +static void InitStatus(u32 seed)
@@ -635,7 +1188,10 @@ index 0000000..74e02ca
 +    gSaveBlock2Ptr->optionsBattleStyle = OPTIONS_BATTLE_STYLE_SET;
 +    gSaveBlock2Ptr->playerGender = FEMALE; // FireRed's own female player, LEAF
 +    StringCopy(gSaveBlock2Ptr->playerName, sText_PlayerName);
-+    StringCopy(gSaveBlock1Ptr->rivalName, sText_RivalName);
++    // TRAINER_CLASS_CHAMPION substitutes rivalName in FireRed battle strings,
++    // so use "BLUE" when challenging Champion Blue.
++    StringCopy(gSaveBlock1Ptr->rivalName,
++               DailyRed_GetBossId() == DAILYRED_BOSS_BLUE ? sText_BlueRivalName : sText_RivalName);
 +    SetMainCallback2(CB2_NewGame);
 +}
 +
@@ -687,7 +1243,7 @@ index 0000000..74e02ca
 +    VarSet(VAR_DAILYRED_WINS, *(const vu16 *)&gDailyRedRomConfig.wins);
 +    VarSet(VAR_DAILYRED_BATTLES, *(const vu16 *)&gDailyRedRomConfig.battles);
 +    GenerateTeam();
-+    SetWarpDestination(MAP_GROUP(MAP_DAILY_RED_SUMMIT), MAP_NUM(MAP_DAILY_RED_SUMMIT), WARP_ID_NONE, DAILYRED_START_X, DAILYRED_START_Y);
++    DailyRed_SetBossWarpDestination(DailyRed_GetBossId());
 +    WarpIntoMap();
 +}
 +
@@ -732,102 +1288,522 @@ index 0000000..74e02ca
 +    return lives > 1 ? lives - 1 : 0;
 +}
 +
-+// Vanilla trainer parties have no EVs; give RED his spreads from
-+// gDailyRedBossEVs. Called from CreateNPCTrainerParty.
-+void DailyRed_ApplyBossEVs(struct Pokemon *party, u8 partySize)
++// Special: copies the active boss's uppercase name into STR_VAR_3.
++void DailyRed_BufferBossName(void)
 +{
++    StringCopy(gStringVar3, DailyRed_GetBossName(DailyRed_GetBossId()));
++}
++
++// Vanilla trainer parties have no EVs; give the Daily Red boss its spreads from
++// gDailyRedBossEVs. Called from CreateNPCTrainerParty.
++void DailyRed_ApplyBossEVs(struct Pokemon *party, u8 partySize, u16 trainerNum)
++{
++    s8 bossIndex = DailyRed_GetBossIndexByTrainer(trainerNum);
 +    u8 i, stat;
 +
++    if (bossIndex < 0)
++        return;
 +    for (i = 0; i < partySize && i < DAILYRED_BOSS_PARTY_SIZE; i++)
 +    {
 +        for (stat = 0; stat < NUM_STATS; stat++)
-+            SetMonData(&party[i], MON_DATA_HP_EV + stat, &gDailyRedBossEVs[i][stat]);
++            SetMonData(&party[i], MON_DATA_HP_EV + stat, &gDailyRedBossEVs[bossIndex][i][stat]);
 +        CalculateMonStats(&party[i]);
 +    }
 +}
 diff --git a/src/dailyred_boss.c b/src/dailyred_boss.c
 new file mode 100644
-index 0000000..37ee62e
+index 0000000..932c9de
 --- /dev/null
 +++ b/src/dailyred_boss.c
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,488 @@
 +#include "global.h"
 +#include "dailyred.h"
++#include "overworld.h"
 +#include "constants/items.h"
++#include "constants/maps.h"
 +#include "constants/moves.h"
++#include "constants/opponents.h"
 +#include "constants/species.h"
 +
-+// RED's team for Daily Red. This file is the one place to edit it.
++// The 7 Kanto boss teams for Daily Red. This file is the single place to edit
++// boss rosters, EV spreads, room warp destinations, and boss display names.
 +//
-+// Species and order follow Red's Mt. Silver team from HeartGold/SoulSilver.
-+// Movesets are adapted to moves that exist in Gen 3 (HGSS used several Gen 4
-+// moves), and every Pokemon is level 100 with perfect IVs and a full EV
-+// spread.
++// Order must match DAILYRED_BOSS_* in include/constants/dailyred.h and
++// BOSS_IDS in web/rom-config.js:
++//   0: RED, 1: BLUE, 2: LANCE, 3: LORELEI, 4: BRUNO, 5: AGATHA, 6: GIOVANNI.
 +//
-+// The battle itself is a normal FireRed trainer battle: the trainer entry
-+// (name, class, sprite, AI flags) is TRAINER_DAILYRED_RED in
-+// src/data/trainers.h.
-+//
-+// iv: 0-255, scaled to 0-31 by the game (255 = 31 in every stat).
++// Every Pokemon is level 100 with perfect IVs (255 = 31 in every stat), a full
++// 510 EV spread, a held item, and four Gen 3-legal canonical moves.
 +
-+const struct TrainerMonItemCustomMoves gDailyRedBossParty[DAILYRED_BOSS_PARTY_SIZE] =
++const struct TrainerMonItemCustomMoves gDailyRedBossParties[DAILYRED_BOSS_COUNT][DAILYRED_BOSS_PARTY_SIZE] =
 +{
++    // 0: RED (Mt. Silver HGSS adapted to Gen 3)
++    [DAILYRED_BOSS_RED] =
 +    {
-+        .iv = 255,
-+        .lvl = 100,
-+        .species = SPECIES_PIKACHU,
-+        .heldItem = ITEM_LIGHT_BALL,
-+        .moves = {MOVE_VOLT_TACKLE, MOVE_THUNDERBOLT, MOVE_IRON_TAIL, MOVE_QUICK_ATTACK},
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_PIKACHU,
++            .heldItem = ITEM_LIGHT_BALL,
++            .moves = {MOVE_VOLT_TACKLE, MOVE_THUNDERBOLT, MOVE_IRON_TAIL, MOVE_QUICK_ATTACK},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_ESPEON,
++            .heldItem = ITEM_TWISTED_SPOON,
++            .moves = {MOVE_PSYCHIC, MOVE_SHADOW_BALL, MOVE_CALM_MIND, MOVE_MORNING_SUN},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_SNORLAX,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_BODY_SLAM, MOVE_EARTHQUAKE, MOVE_SHADOW_BALL, MOVE_REST},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_VENUSAUR,
++            .heldItem = ITEM_MIRACLE_SEED,
++            .moves = {MOVE_GIGA_DRAIN, MOVE_SLUDGE_BOMB, MOVE_SLEEP_POWDER, MOVE_LEECH_SEED},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_CHARIZARD,
++            .heldItem = ITEM_CHARCOAL,
++            .moves = {MOVE_FLAMETHROWER, MOVE_DRAGON_CLAW, MOVE_EARTHQUAKE, MOVE_AERIAL_ACE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_BLASTOISE,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_SURF, MOVE_ICE_BEAM, MOVE_EARTHQUAKE, MOVE_HYDRO_CANNON},
++        },
 +    },
++
++    // 1: BLUE (FireRed/LeafGreen Champion Rematch)
++    [DAILYRED_BOSS_BLUE] =
 +    {
-+        .iv = 255,
-+        .lvl = 100,
-+        .species = SPECIES_ESPEON,
-+        .heldItem = ITEM_TWISTED_SPOON,
-+        .moves = {MOVE_PSYCHIC, MOVE_SHADOW_BALL, MOVE_CALM_MIND, MOVE_MORNING_SUN},
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_HERACROSS,
++            .heldItem = ITEM_FOCUS_BAND,
++            .moves = {MOVE_MEGAHORN, MOVE_EARTHQUAKE, MOVE_COUNTER, MOVE_ROCK_TOMB},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_ALAKAZAM,
++            .heldItem = ITEM_TWISTED_SPOON,
++            .moves = {MOVE_PSYCHIC, MOVE_SHADOW_BALL, MOVE_CALM_MIND, MOVE_REFLECT},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_TYRANITAR,
++            .heldItem = ITEM_HARD_STONE,
++            .moves = {MOVE_CRUNCH, MOVE_EARTHQUAKE, MOVE_THUNDERBOLT, MOVE_AERIAL_ACE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_EXEGGUTOR,
++            .heldItem = ITEM_MIRACLE_SEED,
++            .moves = {MOVE_GIGA_DRAIN, MOVE_PSYCHIC, MOVE_SLEEP_POWDER, MOVE_LIGHT_SCREEN},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_GYARADOS,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_HYDRO_PUMP, MOVE_DRAGON_DANCE, MOVE_EARTHQUAKE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_CHARIZARD,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_FIRE_BLAST, MOVE_DRAGON_CLAW, MOVE_AERIAL_ACE, MOVE_EARTHQUAKE},
++        },
 +    },
++
++    // 2: LANCE (FireRed/LeafGreen E4 Rematch + Champion Charizard)
++    [DAILYRED_BOSS_LANCE] =
 +    {
-+        .iv = 255,
-+        .lvl = 100,
-+        .species = SPECIES_SNORLAX,
-+        .heldItem = ITEM_LEFTOVERS,
-+        .moves = {MOVE_BODY_SLAM, MOVE_EARTHQUAKE, MOVE_SHADOW_BALL, MOVE_REST},
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_GYARADOS,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_HYPER_BEAM, MOVE_DRAGON_DANCE, MOVE_EARTHQUAKE, MOVE_THUNDER_WAVE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_KINGDRA,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_SURF, MOVE_ICE_BEAM, MOVE_DRAGON_DANCE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_CHARIZARD,
++            .heldItem = ITEM_CHARCOAL,
++            .moves = {MOVE_FLAMETHROWER, MOVE_WING_ATTACK, MOVE_SLASH, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_AERODACTYL,
++            .heldItem = ITEM_HARD_STONE,
++            .moves = {MOVE_ANCIENT_POWER, MOVE_AERIAL_ACE, MOVE_EARTHQUAKE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_DRAGONITE,
++            .heldItem = ITEM_DRAGON_FANG,
++            .moves = {MOVE_DRAGON_CLAW, MOVE_FLAMETHROWER, MOVE_EARTHQUAKE, MOVE_HYPER_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_DRAGONITE,
++            .heldItem = ITEM_PERSIM_BERRY,
++            .moves = {MOVE_OUTRAGE, MOVE_THUNDERBOLT, MOVE_ICE_BEAM, MOVE_HYPER_BEAM},
++        },
 +    },
++
++    // 3: LORELEI (FireRed/LeafGreen E4 Rematch + Initial FRLG Slowbro)
++    [DAILYRED_BOSS_LORELEI] =
 +    {
-+        .iv = 255,
-+        .lvl = 100,
-+        .species = SPECIES_VENUSAUR,
-+        .heldItem = ITEM_MIRACLE_SEED,
-+        .moves = {MOVE_GIGA_DRAIN, MOVE_SLUDGE_BOMB, MOVE_SLEEP_POWDER, MOVE_LEECH_SEED},
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_DEWGONG,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_ICE_BEAM, MOVE_SURF, MOVE_SIGNAL_BEAM, MOVE_DOUBLE_TEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_CLOYSTER,
++            .heldItem = ITEM_NEVER_MELT_ICE,
++            .moves = {MOVE_ICE_BEAM, MOVE_SURF, MOVE_SUPERSONIC, MOVE_RAIN_DANCE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_SLOWBRO,
++            .heldItem = ITEM_QUICK_CLAW,
++            .moves = {MOVE_SURF, MOVE_PSYCHIC, MOVE_ICE_BEAM, MOVE_YAWN},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_PILOSWINE,
++            .heldItem = ITEM_SOFT_SAND,
++            .moves = {MOVE_EARTHQUAKE, MOVE_BLIZZARD, MOVE_DOUBLE_EDGE, MOVE_ROCK_SLIDE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_JYNX,
++            .heldItem = ITEM_TWISTED_SPOON,
++            .moves = {MOVE_ICE_BEAM, MOVE_PSYCHIC, MOVE_LOVELY_KISS, MOVE_ATTRACT},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_LAPRAS,
++            .heldItem = ITEM_CHERI_BERRY,
++            .moves = {MOVE_ICE_BEAM, MOVE_SURF, MOVE_PSYCHIC, MOVE_THUNDER},
++        },
 +    },
++
++    // 4: BRUNO (FireRed/LeafGreen E4 Rematch + GSC/HGSS Hitmontop + Stadium Poliwrath)
++    [DAILYRED_BOSS_BRUNO] =
 +    {
-+        .iv = 255,
-+        .lvl = 100,
-+        .species = SPECIES_CHARIZARD,
-+        .heldItem = ITEM_CHARCOAL,
-+        .moves = {MOVE_FLAMETHROWER, MOVE_DRAGON_CLAW, MOVE_EARTHQUAKE, MOVE_AERIAL_ACE},
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_STEELIX,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_EARTHQUAKE, MOVE_IRON_TAIL, MOVE_CRUNCH, MOVE_ROCK_TOMB},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_HITMONCHAN,
++            .heldItem = ITEM_BLACK_BELT,
++            .moves = {MOVE_SKY_UPPERCUT, MOVE_MACH_PUNCH, MOVE_ROCK_SLIDE, MOVE_COUNTER},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_HITMONLEE,
++            .heldItem = ITEM_SCOPE_LENS,
++            .moves = {MOVE_HI_JUMP_KICK, MOVE_FORESIGHT, MOVE_EARTHQUAKE, MOVE_ROCK_SLIDE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_HITMONTOP,
++            .heldItem = ITEM_QUICK_CLAW,
++            .moves = {MOVE_TRIPLE_KICK, MOVE_COUNTER, MOVE_EARTHQUAKE, MOVE_QUICK_ATTACK},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_POLIWRATH,
++            .heldItem = ITEM_MYSTIC_WATER,
++            .moves = {MOVE_BRICK_BREAK, MOVE_SURF, MOVE_ICE_BEAM, MOVE_HYPNOSIS},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_MACHAMP,
++            .heldItem = ITEM_PERSIM_BERRY,
++            .moves = {MOVE_CROSS_CHOP, MOVE_EARTHQUAKE, MOVE_BRICK_BREAK, MOVE_ROCK_SLIDE},
++        },
 +    },
++
++    // 5: AGATHA (FireRed/LeafGreen E4 Rematch + Stadium Muk)
++    [DAILYRED_BOSS_AGATHA] =
 +    {
-+        .iv = 255,
-+        .lvl = 100,
-+        .species = SPECIES_BLASTOISE,
-+        .heldItem = ITEM_MYSTIC_WATER,
-+        .moves = {MOVE_SURF, MOVE_ICE_BEAM, MOVE_EARTHQUAKE, MOVE_HYDRO_CANNON},
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_GENGAR,
++            .heldItem = ITEM_SPELL_TAG,
++            .moves = {MOVE_SHADOW_BALL, MOVE_PSYCHIC, MOVE_CONFUSE_RAY, MOVE_HYPNOSIS},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_CROBAT,
++            .heldItem = ITEM_POISON_BARB,
++            .moves = {MOVE_SLUDGE_BOMB, MOVE_AIR_CUTTER, MOVE_SHADOW_BALL, MOVE_CONFUSE_RAY},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_MISDREAVUS,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_SHADOW_BALL, MOVE_PSYCHIC, MOVE_THUNDERBOLT, MOVE_CALM_MIND},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_ARBOK,
++            .heldItem = ITEM_QUICK_CLAW,
++            .moves = {MOVE_SLUDGE_BOMB, MOVE_EARTHQUAKE, MOVE_GIGA_DRAIN, MOVE_GLARE},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_MUK,
++            .heldItem = ITEM_LUM_BERRY,
++            .moves = {MOVE_SLUDGE_BOMB, MOVE_BRICK_BREAK, MOVE_BODY_SLAM, MOVE_GIGA_DRAIN},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_GENGAR,
++            .heldItem = ITEM_CHESTO_BERRY,
++            .moves = {MOVE_SHADOW_BALL, MOVE_PSYCHIC, MOVE_THUNDERBOLT, MOVE_SLUDGE_BOMB},
++        },
++    },
++
++    // 6: GIOVANNI (Viridian Gym FRLG/Yellow + Kangaskhan)
++    [DAILYRED_BOSS_GIOVANNI] =
++    {
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_DUGTRIO,
++            .heldItem = ITEM_SOFT_SAND,
++            .moves = {MOVE_EARTHQUAKE, MOVE_ROCK_SLIDE, MOVE_SLASH, MOVE_SAND_TOMB},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_PERSIAN,
++            .heldItem = ITEM_SILK_SCARF,
++            .moves = {MOVE_SLASH, MOVE_FAINT_ATTACK, MOVE_SCREECH, MOVE_SHADOW_BALL},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_NIDOQUEEN,
++            .heldItem = ITEM_POISON_BARB,
++            .moves = {MOVE_EARTHQUAKE, MOVE_SLUDGE_BOMB, MOVE_BODY_SLAM, MOVE_ICE_BEAM},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_NIDOKING,
++            .heldItem = ITEM_SCOPE_LENS,
++            .moves = {MOVE_EARTHQUAKE, MOVE_MEGAHORN, MOVE_THRASH, MOVE_THUNDERBOLT},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_KANGASKHAN,
++            .heldItem = ITEM_LEFTOVERS,
++            .moves = {MOVE_FAKE_OUT, MOVE_DIZZY_PUNCH, MOVE_EARTHQUAKE, MOVE_SHADOW_BALL},
++        },
++        {
++            .iv = 255,
++            .lvl = 100,
++            .species = SPECIES_RHYDON,
++            .heldItem = ITEM_SITRUS_BERRY,
++            .moves = {MOVE_EARTHQUAKE, MOVE_ROCK_BLAST, MOVE_MEGAHORN, MOVE_TAKE_DOWN},
++        },
 +    },
 +};
 +
-+// EVs for each Pokemon above, in the same order.
++// EVs for each boss party above, in the same order.
 +// Stat order: HP, Attack, Defense, Speed, Sp. Atk, Sp. Def (max 255 each, 510 total).
 +// Vanilla FireRed trainers have no EVs; DailyRed_ApplyBossEVs adds these.
-+const u8 gDailyRedBossEVs[DAILYRED_BOSS_PARTY_SIZE][NUM_STATS] =
++const u8 gDailyRedBossEVs[DAILYRED_BOSS_COUNT][DAILYRED_BOSS_PARTY_SIZE][NUM_STATS] =
 +{
-+    {  0, 124,   0, 252, 132,   0}, // Pikachu
-+    {  4,   0,   0, 252, 252,   0}, // Espeon
-+    {252, 252,   4,   0,   0,   0}, // Snorlax
-+    {252,   0,   0,   4, 252,   0}, // Venusaur
-+    {  0,   4,   0, 252, 252,   0}, // Charizard
-+    {252,   0,   0,   4, 252,   0}, // Blastoise
++    [DAILYRED_BOSS_RED] =
++    {
++        {  0, 124,   0, 252, 132,   0}, // Pikachu
++        {  4,   0,   0, 252, 252,   0}, // Espeon
++        {252, 252,   4,   0,   0,   0}, // Snorlax
++        {252,   0,   0,   4, 252,   0}, // Venusaur
++        {  0,   4,   0, 252, 252,   0}, // Charizard
++        {252,   0,   0,   4, 252,   0}, // Blastoise
++    },
++    [DAILYRED_BOSS_BLUE] =
++    {
++        {  4, 252,   0, 252,   0,   0}, // Heracross
++        {  4,   0,   0, 252, 252,   0}, // Alakazam
++        {  4, 252,   0, 252,   0,   0}, // Tyranitar
++        {252,   0,   0,   4, 252,   0}, // Exeggutor
++        {  4, 252,   0, 252,   0,   0}, // Gyarados
++        {  0,   4,   0, 252, 252,   0}, // Charizard
++    },
++    [DAILYRED_BOSS_LANCE] =
++    {
++        {  4, 252,   0, 252,   0,   0}, // Gyarados
++        {  4,   0,   0, 252, 252,   0}, // Kingdra
++        {  0,   4,   0, 252, 252,   0}, // Charizard
++        {  4, 252,   0, 252,   0,   0}, // Aerodactyl
++        {  4, 252,   0,   0, 252,   0}, // Dragonite 1
++        {  4,   0,   0, 252, 252,   0}, // Dragonite 2
++    },
++    [DAILYRED_BOSS_LORELEI] =
++    {
++        {252,   0,   0,   4, 252,   0}, // Dewgong
++        {252,   0, 252,   0,   4,   0}, // Cloyster
++        {252,   0,   4,   0, 252,   0}, // Slowbro
++        {252, 252,   4,   0,   0,   0}, // Piloswine
++        {  4,   0,   0, 252, 252,   0}, // Jynx
++        {252,   0,   0,   4, 252,   0}, // Lapras
++    },
++    [DAILYRED_BOSS_BRUNO] =
++    {
++        {252, 252,   4,   0,   0,   0}, // Steelix
++        {  4, 252,   0, 252,   0,   0}, // Hitmonchan
++        {  4, 252,   0, 252,   0,   0}, // Hitmonlee
++        {252, 252,   4,   0,   0,   0}, // Hitmontop
++        {252, 252,   4,   0,   0,   0}, // Poliwrath
++        {252, 252,   4,   0,   0,   0}, // Machamp
++    },
++    [DAILYRED_BOSS_AGATHA] =
++    {
++        {  4,   0,   0, 252, 252,   0}, // Gengar 1
++        {  4, 252,   0, 252,   0,   0}, // Crobat
++        {  4,   0,   0, 252, 252,   0}, // Misdreavus
++        {252, 252,   0,   4,   0,   0}, // Arbok
++        {252, 252,   4,   0,   0,   0}, // Muk
++        {  4,   0,   0, 252, 252,   0}, // Gengar 2
++    },
++    [DAILYRED_BOSS_GIOVANNI] =
++    {
++        {  4, 252,   0, 252,   0,   0}, // Dugtrio
++        {  4, 252,   0, 252,   0,   0}, // Persian
++        {252, 252,   4,   0,   0,   0}, // Nidoqueen
++        {  4, 252,   0, 252,   0,   0}, // Nidoking
++        {252, 252,   4,   0,   0,   0}, // Kangaskhan
++        {252, 252,   4,   0,   0,   0}, // Rhydon
++    },
 +};
++
++struct DailyRedBossRoom
++{
++    u8 mapGroup;
++    u8 mapNum;
++    s8 startX;
++    s8 startY;
++    u16 trainerId;
++};
++
++static const struct DailyRedBossRoom sBossRooms[DAILYRED_BOSS_COUNT] =
++{
++    [DAILYRED_BOSS_RED]      = { MAP_GROUP(MAP_DAILY_RED_SUMMIT),   MAP_NUM(MAP_DAILY_RED_SUMMIT),   DAILYRED_START_X,          DAILYRED_START_Y,          TRAINER_DAILYRED_RED      },
++    [DAILYRED_BOSS_BLUE]     = { MAP_GROUP(MAP_DAILY_RED_BLUE),     MAP_NUM(MAP_DAILY_RED_BLUE),     DAILYRED_BLUE_START_X,     DAILYRED_BLUE_START_Y,     TRAINER_DAILYRED_BLUE     },
++    [DAILYRED_BOSS_LANCE]    = { MAP_GROUP(MAP_DAILY_RED_LANCE),    MAP_NUM(MAP_DAILY_RED_LANCE),    DAILYRED_LANCE_START_X,    DAILYRED_LANCE_START_Y,    TRAINER_DAILYRED_LANCE    },
++    [DAILYRED_BOSS_LORELEI]  = { MAP_GROUP(MAP_DAILY_RED_LORELEI),  MAP_NUM(MAP_DAILY_RED_LORELEI),  DAILYRED_LORELEI_START_X,  DAILYRED_LORELEI_START_Y,  TRAINER_DAILYRED_LORELEI  },
++    [DAILYRED_BOSS_BRUNO]    = { MAP_GROUP(MAP_DAILY_RED_BRUNO),    MAP_NUM(MAP_DAILY_RED_BRUNO),    DAILYRED_BRUNO_START_X,    DAILYRED_BRUNO_START_Y,    TRAINER_DAILYRED_BRUNO    },
++    [DAILYRED_BOSS_AGATHA]   = { MAP_GROUP(MAP_DAILY_RED_AGATHA),   MAP_NUM(MAP_DAILY_RED_AGATHA),   DAILYRED_AGATHA_START_X,   DAILYRED_AGATHA_START_Y,   TRAINER_DAILYRED_AGATHA   },
++    [DAILYRED_BOSS_GIOVANNI] = { MAP_GROUP(MAP_DAILY_RED_GIOVANNI), MAP_NUM(MAP_DAILY_RED_GIOVANNI), DAILYRED_GIOVANNI_START_X, DAILYRED_GIOVANNI_START_Y, TRAINER_DAILYRED_GIOVANNI },
++};
++
++static const u8 sBossName_Red[]      = _("RED");
++static const u8 sBossName_Blue[]     = _("BLUE");
++static const u8 sBossName_Lance[]    = _("LANCE");
++static const u8 sBossName_Lorelei[]  = _("LORELEI");
++static const u8 sBossName_Bruno[]    = _("BRUNO");
++static const u8 sBossName_Agatha[]   = _("AGATHA");
++static const u8 sBossName_Giovanni[] = _("GIOVANNI");
++
++static const u8 *const sBossNames[DAILYRED_BOSS_COUNT] =
++{
++    [DAILYRED_BOSS_RED]      = sBossName_Red,
++    [DAILYRED_BOSS_BLUE]     = sBossName_Blue,
++    [DAILYRED_BOSS_LANCE]    = sBossName_Lance,
++    [DAILYRED_BOSS_LORELEI]  = sBossName_Lorelei,
++    [DAILYRED_BOSS_BRUNO]    = sBossName_Bruno,
++    [DAILYRED_BOSS_AGATHA]   = sBossName_Agatha,
++    [DAILYRED_BOSS_GIOVANNI] = sBossName_Giovanni,
++};
++
++void DailyRed_SetBossWarpDestination(u8 bossId)
++{
++    const struct DailyRedBossRoom *room;
++
++    if (bossId >= DAILYRED_BOSS_COUNT)
++        bossId = DAILYRED_BOSS_RED;
++    room = &sBossRooms[bossId];
++    SetWarpDestination(room->mapGroup, room->mapNum, WARP_ID_NONE, room->startX, room->startY);
++}
++
++s8 DailyRed_GetBossIndexByTrainer(u16 trainerNum)
++{
++    u8 i;
++
++    for (i = 0; i < DAILYRED_BOSS_COUNT; i++)
++    {
++        if (sBossRooms[i].trainerId == trainerNum)
++            return i;
++    }
++    return -1;
++}
++
++const u8 *DailyRed_GetBossName(u8 bossId)
++{
++    if (bossId >= DAILYRED_BOSS_COUNT)
++        bossId = DAILYRED_BOSS_RED;
++    return sBossNames[bossId];
++}
 diff --git a/src/dailyred_team.c b/src/dailyred_team.c
 new file mode 100644
 index 0000000..0516f7a
@@ -1866,14 +2842,14 @@ index af2f8af..888c366 100644
 +    [OBJ_EVENT_GFX_DAILYRED_RED]             = &gObjectEventGraphicsInfo_DailyRedRed, // Daily Red
  };
 diff --git a/src/data/trainers.h b/src/data/trainers.h
-index 02afbfd..58db371 100644
+index 02afbfd..33c4a0e 100644
 --- a/src/data/trainers.h
 +++ b/src/data/trainers.h
-@@ -7422,4 +7422,15 @@ const struct Trainer gTrainers[] = {
+@@ -7422,4 +7422,75 @@ const struct Trainer gTrainers[] = {
          .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
          .party = NO_ITEM_DEFAULT_MOVES(sParty_CueBallPaxton),
      },
-+    // Daily Red: the boss. His team and EVs are in src/dailyred_boss.c.
++    // Daily Red: the 7 Kanto bosses. Their teams and EVs are in src/dailyred_boss.c.
 +    [TRAINER_DAILYRED_RED] = {
 +        .trainerClass = TRAINER_CLASS_PKMN_TRAINER,
 +        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_MALE,
@@ -1882,7 +2858,67 @@ index 02afbfd..58db371 100644
 +        .items = {},
 +        .doubleBattle = FALSE,
 +        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
-+        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParty),
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_RED]),
++    },
++    [TRAINER_DAILYRED_BLUE] = {
++        .trainerClass = TRAINER_CLASS_CHAMPION,
++        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_MALE,
++        .trainerPic = TRAINER_PIC_CHAMPION_RIVAL,
++        .trainerName = _("BLUE"),
++        .items = {},
++        .doubleBattle = FALSE,
++        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_BLUE]),
++    },
++    [TRAINER_DAILYRED_LANCE] = {
++        .trainerClass = TRAINER_CLASS_ELITE_FOUR,
++        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_ELITE_FOUR,
++        .trainerPic = TRAINER_PIC_ELITE_FOUR_LANCE,
++        .trainerName = _("LANCE"),
++        .items = {},
++        .doubleBattle = FALSE,
++        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_LANCE]),
++    },
++    [TRAINER_DAILYRED_LORELEI] = {
++        .trainerClass = TRAINER_CLASS_ELITE_FOUR,
++        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_ELITE_FOUR,
++        .trainerPic = TRAINER_PIC_ELITE_FOUR_LORELEI,
++        .trainerName = _("LORELEI"),
++        .items = {},
++        .doubleBattle = FALSE,
++        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_LORELEI]),
++    },
++    [TRAINER_DAILYRED_BRUNO] = {
++        .trainerClass = TRAINER_CLASS_ELITE_FOUR,
++        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_ELITE_FOUR,
++        .trainerPic = TRAINER_PIC_ELITE_FOUR_BRUNO,
++        .trainerName = _("BRUNO"),
++        .items = {},
++        .doubleBattle = FALSE,
++        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_BRUNO]),
++    },
++    [TRAINER_DAILYRED_AGATHA] = {
++        .trainerClass = TRAINER_CLASS_ELITE_FOUR,
++        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_ELITE_FOUR,
++        .trainerPic = TRAINER_PIC_ELITE_FOUR_AGATHA,
++        .trainerName = _("AGATHA"),
++        .items = {},
++        .doubleBattle = FALSE,
++        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_AGATHA]),
++    },
++    [TRAINER_DAILYRED_GIOVANNI] = {
++        .trainerClass = TRAINER_CLASS_LEADER,
++        .encounterMusic_gender = TRAINER_ENCOUNTER_MUSIC_AQUA,
++        .trainerPic = TRAINER_PIC_LEADER_GIOVANNI,
++        .trainerName = _("GIOVANNI"),
++        .items = {},
++        .doubleBattle = FALSE,
++        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY,
++        .party = ITEM_CUSTOM_MOVES(gDailyRedBossParties[DAILYRED_BOSS_GIOVANNI]),
 +    },
  };
 diff --git a/src/field_weather_effects.c b/src/field_weather_effects.c

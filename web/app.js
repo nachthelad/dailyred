@@ -4,13 +4,14 @@
 // keeps the stats (see daily.js).
 import { Nostalgist } from './vendor/nostalgist.js';
 import { loadGameFiles } from './game-files.js';
-import { injectConfig, practiceSeedFor } from './rom-config.js';
+import { BOSS_IDS, injectConfig, practiceSeedFor } from './rom-config.js';
 import { createGameLink, PHASE, RESULT } from './game-link.js';
 import { t, getLanguage, setLanguage, applyLanguage } from './i18n.js';
 import { setupPwa } from './pwa.js';
 import {
-  DAILY_LIVES, today, dailySeed, msUntilTomorrow, loadStats, resultFor, livesRemaining,
-  currentStreaks, markBattleStarted, recordResult, settleAbandonedGame,
+  DAILY_LIVES, DEFAULT_BOSS, today, dailySeed, msUntilTomorrow, loadStats, loadAllStats,
+  resultFor, livesRemaining, currentStreaks, markBattleStarted, recordResult,
+  settleAllAbandonedGames,
 } from './daily.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +19,13 @@ const app = document.querySelector('.app');
 const screen = $('screen');
 const ui = {
   language: $('language'),
+  bossTabsRow: $('boss-tabs-row'),
+  bossTabs: $('boss-tabs'),
+  bossPrev: $('boss-prev'),
+  bossNext: $('boss-next'),
+  titleCard: $('title-card'),
+  bossSprite: $('boss-sprite'),
+  bossBadge: $('boss-badge'),
   play: $('play'),
   retry: $('retry'),
   sound: $('sound'),
@@ -29,6 +37,7 @@ const ui = {
   lives: $('lives'),
   livesHearts: $('lives-hearts'),
   livesLabel: $('lives-label'),
+  choiceHeading: $('choice-heading'),
   choiceNote: $('choice-note'),
   played: $('played'),
   playedResult: $('played-result'),
@@ -44,6 +53,16 @@ const ui = {
   errorText: $('error-text'),
 };
 
+const BOSS_META = {
+  red:      { nameKey: 'bossRed',      roleKey: 'roleRed',      sprite: 'game/red.png' },
+  blue:     { nameKey: 'bossBlue',     roleKey: 'roleBlue',     sprite: 'game/blue.png' },
+  lance:    { nameKey: 'bossLance',    roleKey: 'roleLance',    sprite: 'game/lance.png' },
+  lorelei:  { nameKey: 'bossLorelei',  roleKey: 'roleLorelei',  sprite: 'game/lorelei.png' },
+  bruno:    { nameKey: 'bossBruno',    roleKey: 'roleBruno',    sprite: 'game/bruno.png' },
+  agatha:   { nameKey: 'bossAgatha',   roleKey: 'roleAgatha',   sprite: 'game/agatha.png' },
+  giovanni: { nameKey: 'bossGiovanni', roleKey: 'roleGiovanni', sprite: 'game/giovanni.png' },
+};
+
 // sessionStorage can throw when storage is blocked; the site works without it.
 const session = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
@@ -53,16 +72,30 @@ const session = {
 // Custom practice seeds are restricted to local development, never public hosts.
 const pageUrl = new URL(location.href);
 const practiceSeed = practiceSeedFor(pageUrl);
+let urlChanged = false;
 if (!['localhost', '127.0.0.1', '[::1]'].includes(pageUrl.hostname) && pageUrl.searchParams.has('seed')) {
   pageUrl.searchParams.delete('seed');
-  history.replaceState(null, '', pageUrl);
+  urlChanged = true;
 }
+const rawBossParam = pageUrl.searchParams.get('boss');
+const normalizedBoss = rawBossParam ? rawBossParam.trim().toLowerCase() : DEFAULT_BOSS;
+let activeBoss = BOSS_IDS.includes(normalizedBoss) ? normalizedBoss : DEFAULT_BOSS;
+if (rawBossParam !== null && (!BOSS_IDS.includes(normalizedBoss) || activeBoss === DEFAULT_BOSS)) {
+  pageUrl.searchParams.delete('boss');
+  urlChanged = true;
+} else if (rawBossParam !== null && rawBossParam !== activeBoss) {
+  pageUrl.searchParams.set('boss', activeBoss);
+  urlChanged = true;
+}
+if (urlChanged) history.replaceState(null, '', pageUrl);
 
-let stats = settleAbandonedGame(loadStats());
+let allStats = settleAllAbandonedGames(loadAllStats(BOSS_IDS));
+let stats = allStats[activeBoss];
 let emu = null;
 let readGame = null;
 let pollTimer = null;
 let runDate = null;
+let runBoss = activeBoss;
 let runMode = 'random';
 let battleSeen = false;
 let resultRecorded = false;
@@ -88,8 +121,23 @@ function syncCanvasScale() {
   if (!width || !height) return;
   canvas.style.transform = `scale(${width / GBA_WIDTH}, ${height / GBA_HEIGHT})`;
 }
+function syncBossScrollControls() {
+  const tabs = ui.bossTabs;
+  const maxScroll = Math.max(0, tabs.scrollWidth - tabs.clientWidth);
+  const overflow = maxScroll > 2;
+  const canLeft = overflow && tabs.scrollLeft > 2;
+  const canRight = overflow && tabs.scrollLeft < maxScroll - 2;
+  const locked = app.dataset.state === 'loading' || app.dataset.state === 'playing';
+  ui.bossTabsRow.dataset.overflow = String(overflow);
+  ui.bossTabsRow.dataset.canLeft = String(canLeft);
+  ui.bossTabsRow.dataset.canRight = String(canRight);
+  ui.bossPrev.disabled = locked || !canLeft;
+  ui.bossNext.disabled = locked || !canRight;
+}
+
 if (typeof ResizeObserver === 'function') {
   new ResizeObserver(syncCanvasScale).observe(screen);
+  new ResizeObserver(syncBossScrollControls).observe(ui.bossTabs);
 }
 
 // RetroArch opens a Web Audio context for each emulator and never closes it,
@@ -108,16 +156,54 @@ if (NativeAudioContext) {
 
 function setState(state) {
   app.dataset.state = state;
-  const playing = state === 'playing';
+  const locked = state === 'loading' || state === 'playing';
   showFullscreen();
-  for (const button of ui.language.querySelectorAll('button')) button.disabled = state === 'loading' || playing;
+  for (const button of ui.language.querySelectorAll('button')) button.disabled = locked;
+  for (const tab of ui.bossTabs.querySelectorAll('.boss-tab')) tab.disabled = locked;
+  syncBossScrollControls();
   if (state === 'title' || state === 'error') pwa.applyPendingUpdate();
 }
 
-// --- Title card ------------------------------------------------------------------
+// --- Title card & rival tabs -----------------------------------------------------
+
+function syncBossUrl(bossId) {
+  const url = new URL(location.href);
+  if (bossId === DEFAULT_BOSS) url.searchParams.delete('boss');
+  else url.searchParams.set('boss', bossId);
+  history.replaceState(null, '', url);
+}
+
+function renderBossTabs(date) {
+  for (const tab of ui.bossTabs.querySelectorAll('.boss-tab')) {
+    const bossId = tab.dataset.boss;
+    const bossStats = allStats[bossId];
+    const bossName = t(BOSS_META[bossId].nameKey);
+    const result = practiceSeed ? null : resultFor(bossStats, date);
+    const status = result || 'open';
+    tab.setAttribute('aria-selected', String(bossId === activeBoss));
+    tab.dataset.daily = status;
+    const glyph = tab.querySelector('.boss-tab-status');
+    glyph.textContent = status === 'won' ? '✓' : status === 'lost' ? '×' : '';
+    if (status === 'won') tab.setAttribute('aria-label', t('tabStatusWon', { boss: bossName }));
+    else if (status === 'lost') tab.setAttribute('aria-label', t('tabStatusLost', { boss: bossName }));
+    else tab.removeAttribute('aria-label');
+  }
+  syncBossScrollControls();
+}
 
 function renderTitle() {
   titleDate = today();
+  allStats = loadAllStats(BOSS_IDS);
+  stats = allStats[activeBoss];
+  const meta = BOSS_META[activeBoss];
+  const bossName = t(meta.nameKey);
+  const bossUpper = bossName.toUpperCase();
+
+  ui.titleCard.dataset.boss = activeBoss;
+  if (ui.bossSprite.getAttribute('src') !== meta.sprite) ui.bossSprite.src = meta.sprite;
+  ui.bossSprite.alt = bossUpper;
+  ui.bossBadge.textContent = t(meta.roleKey);
+
   const { winStreak, dayStreak } = currentStreaks(stats, titleDate);
   ui.wins.textContent = stats.wins;
   ui.losses.textContent = stats.losses;
@@ -140,13 +226,19 @@ function renderTitle() {
     }));
     ui.livesLabel.textContent = t(lives === 1 ? 'lifeLabel' : 'livesLabel', { lives, total: DAILY_LIVES });
   }
+  ui.choiceHeading.textContent = activeBoss === DEFAULT_BOSS
+    ? t('chooseTeam')
+    : t('chooseTeamBoss', { boss: bossName });
   ui.choiceNote.textContent = !practiceSeed && lives < DAILY_LIVES
-    ? t('choiceNoteLeft', { lives, total: DAILY_LIVES })
+    ? t('choiceNoteLeft', { lives, total: DAILY_LIVES, boss: bossName })
     : t('choiceNote');
   if (result) {
-    ui.playedResult.textContent = t(result === 'won' ? 'won' : 'lost');
+    ui.playedResult.textContent = activeBoss === DEFAULT_BOSS
+      ? t(result === 'won' ? 'won' : 'lost')
+      : t(result === 'won' ? 'wonBoss' : 'lostBoss', { boss: bossName, bossUpper });
     ui.share.textContent = t('share');
   }
+  renderBossTabs(titleDate);
   updateCountdown();
 }
 
@@ -208,18 +300,20 @@ async function startRun() {
     }, getLanguage());
 
     runDate = today();
+    runBoss = activeBoss;
     runMode = teamMode;
-    stats = loadStats(); // another tab may have played meanwhile
+    stats = loadStats(runBoss); // another tab may have played meanwhile
+    allStats[runBoss] = stats;
     if (!practiceSeed && resultFor(stats, runDate)) {
       renderTitle();
       setState('title');
       return;
     }
-    const seed = practiceSeed ?? dailySeed(runDate);
+    const seed = practiceSeed ?? dailySeed(runDate, runBoss);
     const livesLeft = practiceSeed ? 1 : livesRemaining(stats, runDate);
     const rom = practiceSeed
-      ? injectConfig(files.rom, { seed, teamMode: runMode })
-      : injectConfig(files.rom, { seed, teamMode: runMode, wins: stats.wins, battles: stats.wins + stats.losses, daily: true, livesLeft });
+      ? injectConfig(files.rom, { seed, teamMode: runMode, bossId: runBoss })
+      : injectConfig(files.rom, { seed, teamMode: runMode, wins: stats.wins, battles: stats.wins + stats.losses, daily: true, livesLeft, bossId: runBoss });
 
     ui.loadingText.textContent = t('starting');
     ui.loadingDetail.textContent = '';
@@ -316,7 +410,6 @@ function onClick(button, handler) {
 }
 
 onClick(ui.play, () => {
-  stats = loadStats();
   renderTitle();
   if (!practiceSeed && resultFor(stats, today())) return;
   $('team-choice').reset();
@@ -332,10 +425,34 @@ $('team-choice').addEventListener('submit', event => {
   startRun();
 });
 onClick($('choice-back'), () => {
-  stats = loadStats();
   renderTitle();
   setState('title');
   if (!ui.play.hidden) ui.play.focus();
+});
+ui.bossTabs.addEventListener('click', (event) => {
+  const tab = event.target.closest('.boss-tab');
+  if (!tab || tab.disabled || starting || emu) return;
+  const nextBoss = tab.dataset.boss;
+  if (!BOSS_IDS.includes(nextBoss) || nextBoss === activeBoss) return;
+  activeBoss = nextBoss;
+  syncBossUrl(activeBoss);
+  tab.blur();
+  tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  renderTitle();
+  if (app.dataset.state === 'choosing') {
+    if (!practiceSeed && resultFor(stats, today())) setState('title');
+  } else if (app.dataset.state === 'error') {
+    setState('title');
+  }
+});
+ui.bossTabs.addEventListener('scroll', syncBossScrollControls, { passive: true });
+onClick(ui.bossPrev, () => {
+  const step = Math.max(140, Math.round(ui.bossTabs.clientWidth * 0.75));
+  ui.bossTabs.scrollBy({ left: -step, behavior: 'smooth' });
+});
+onClick(ui.bossNext, () => {
+  const step = Math.max(140, Math.round(ui.bossTabs.clientWidth * 0.75));
+  ui.bossTabs.scrollBy({ left: step, behavior: 'smooth' });
 });
 $('team-choice').addEventListener('keydown', event => {
   if (event.key === 'Escape') { event.preventDefault(); $('choice-back').click(); }
@@ -367,7 +484,7 @@ async function copyText(text) {
   return ok;
 }
 
-const shareUrl = () => `${location.origin}/`;
+const shareUrl = () => (activeBoss === DEFAULT_BOSS ? `${location.origin}/` : `${location.origin}/?boss=${activeBoss}`);
 
 onClick(ui.copyLink, async () => {
   await copyText(shareUrl());
@@ -384,7 +501,8 @@ onClick(ui.footerShare, async () => {
 });
 
 onClick(ui.share, async () => {
-  stats = loadStats();
+  stats = loadStats(activeBoss);
+  allStats[activeBoss] = stats;
   const date = titleDate || today();
   const result = resultFor(stats, date);
   if (!result) return;
@@ -393,9 +511,15 @@ onClick(ui.share, async () => {
   const hearts = '❤️'.repeat(remaining) + '🖤'.repeat(DAILY_LIVES - remaining);
   const modeKey = MODE_I18N[stats.lastMode] || null;
   const { winStreak } = currentStreaks(stats, date);
-  const template = result === 'won' ? (modeKey ? 'shareWin' : 'shareWinNoMode') : 'shareLoss';
+  const bossName = t(BOSS_META[activeBoss].nameKey);
+  const bossUpper = bossName.toUpperCase();
+  const template = activeBoss === DEFAULT_BOSS
+    ? (result === 'won' ? (modeKey ? 'shareWin' : 'shareWinNoMode') : 'shareLoss')
+    : (result === 'won' ? (modeKey ? 'shareBossWin' : 'shareBossWinNoMode') : 'shareBossLoss');
   const text = t(template, {
     date,
+    boss: bossName,
+    bossUpper,
     hearts,
     used,
     total: DAILY_LIVES,
@@ -564,7 +688,9 @@ function releaseAllButtons() {
 // For debugging from the console and for the automated tests.
 window.dailyRed = {
   get emulator() { return emu; },
+  get boss() { return activeBoss; },
   get stats() { return { ...stats }; },
+  get allStats() { return Object.fromEntries(BOSS_IDS.map((b) => [b, { ...allStats[b] }])); },
 };
 
 applyLanguage();
@@ -582,5 +708,7 @@ ui.language.addEventListener('click', (event) => {
 });
 renderTitle();
 setState('title');
+syncBossScrollControls();
+ui.bossTabs.querySelector(`.boss-tab[data-boss="${activeBoss}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 showMuted();
 ui.fullscreen.hidden = !document.fullscreenEnabled; // e.g. iPhone Safari

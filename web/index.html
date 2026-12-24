@@ -25,6 +25,7 @@
 </head>
 <body>
   <main class="app" data-state="title">
+    <div id="install-backdrop" class="install-backdrop" hidden aria-hidden="true"></div>
     <header class="masthead">
       <div class="title-group">
         <h1 class="title">Daily Red</h1>
@@ -41,19 +42,46 @@
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
       </div>
+      <aside id="install-panel" class="install-panel" hidden aria-label="Install Daily Red" data-i18n-aria="install">
+        <p id="install-callout" class="install-callout-title" data-i18n="installCallout">Download it!</p>
+        <p id="install-help"></p>
+        <button id="install-action" class="button button-quiet" type="button" hidden></button>
+        <button id="install-close" class="language-button" type="button" aria-label="Close" data-i18n-aria="close">×</button>
+      </aside>
     </header>
-    <aside id="install-panel" class="install-panel" hidden aria-label="Install Daily Red" data-i18n-aria="install">
-      <p id="install-help"></p>
-      <button id="install-action" class="button button-quiet" type="button" hidden></button>
-      <button id="install-close" class="language-button" type="button" aria-label="Close" data-i18n-aria="close">×</button>
-    </aside>
+
+    <section class="boss-picker" aria-labelledby="rivals-heading">
+      <div class="boss-picker-head">
+        <h2 class="boss-picker-label" id="rivals-heading" data-i18n="rivals">Rivals</h2>
+      </div>
+      <div class="boss-tabs-row" id="boss-tabs-row" data-overflow="false" data-can-left="false" data-can-right="false">
+        <button class="boss-arrow boss-arrow-prev" id="boss-prev" type="button" aria-label="Previous rivals" data-i18n-aria="rivalsPrev" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="boss-tabs-wrap">
+          <nav class="boss-tabs" id="boss-tabs" role="tablist" aria-labelledby="rivals-heading">
+            <button class="boss-tab" type="button" role="tab" data-boss="red" aria-selected="true"><span data-i18n="bossRed">Red</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+            <button class="boss-tab" type="button" role="tab" data-boss="blue" aria-selected="false"><span data-i18n="bossBlue">Blue</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+            <button class="boss-tab" type="button" role="tab" data-boss="lance" aria-selected="false"><span data-i18n="bossLance">Lance</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+            <button class="boss-tab" type="button" role="tab" data-boss="lorelei" aria-selected="false"><span data-i18n="bossLorelei">Lorelei</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+            <button class="boss-tab" type="button" role="tab" data-boss="bruno" aria-selected="false"><span data-i18n="bossBruno">Bruno</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+            <button class="boss-tab" type="button" role="tab" data-boss="agatha" aria-selected="false"><span data-i18n="bossAgatha">Agatha</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+            <button class="boss-tab" type="button" role="tab" data-boss="giovanni" aria-selected="false"><span data-i18n="bossGiovanni">Giovanni</span><span class="boss-tab-status" aria-hidden="true"></span></button>
+          </nav>
+        </div>
+        <button class="boss-arrow boss-arrow-next" id="boss-next" type="button" aria-label="More rivals" data-i18n-aria="rivalsNext" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </section>
 
     <section class="console" id="console" aria-label="Game" data-i18n-aria="game">
       <div class="bezel">
         <div class="screen" id="screen">
-          <div class="card card-title">
+          <div class="card card-title" id="title-card" data-boss="red">
             <div class="snow" aria-hidden="true"></div>
-            <img class="red-sprite" src="game/red.png" width="64" height="64" alt="RED">
+            <img class="red-sprite" id="boss-sprite" src="game/red.png" width="64" height="64" alt="RED">
+            <p class="boss-badge" id="boss-badge">RED</p>
             <dl class="stats">
               <div><dt data-i18n="wins">Wins</dt><dd id="stat-wins">0</dd></div>
               <div><dt data-i18n="losses">Losses</dt><dd id="stat-losses">0</dd></div>
@@ -153,6 +181,18 @@
       </div>
     </section>
 
+    <section class="guide">
+      <h2 class="guide-heading" data-i18n="keyboard">Keyboard</h2>
+      <dl class="keys">
+        <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd data-i18n="walk">Walk, move the cursor</dd></div>
+        <div><dt><kbd>X</kbd></dt><dd data-i18n="confirm">A button: talk, confirm</dd></div>
+        <div><dt><kbd>Z</kbd></dt><dd data-i18n="back">B button: back, cancel</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd data-i18n="menu">Start: open the menu</dd></div>
+        <div><dt><kbd data-i18n="rightShift">Right Shift</kbd></dt><dd data-i18n="select">Select</dd></div>
+      </dl>
+      <p class="guide-note" data-i18n="touch">On a phone or tablet, use the buttons under the screen.</p>
+    </section>
+
     <section class="brief" aria-labelledby="brief-heading">
       <h2 class="guide-heading" id="brief-heading" data-i18n="briefHeading">The summit challenge</h2>
       <p class="brief-intro" data-i18n="briefIntro">Climb the snowy peak and face RED in a 6v6 level 100 battle using authentic Gen 3 (FireRed) mechanics. RED waits at the top with a secret level 100 squad—discover it in combat.</p>
@@ -185,18 +225,6 @@
           <p data-i18n="rosterHoennBody">Bring Ruby, Sapphire, and Emerald legends to the summit: Steven (Champion), Wallace (Sootopolis / Champion), Sidney, and Drake (Elite Four).</p>
         </div>
       </div>
-    </section>
-
-    <section class="guide">
-      <h2 class="guide-heading" data-i18n="keyboard">Keyboard</h2>
-      <dl class="keys">
-        <div><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd data-i18n="walk">Walk, move the cursor</dd></div>
-        <div><dt><kbd>X</kbd></dt><dd data-i18n="confirm">A button: talk, confirm</dd></div>
-        <div><dt><kbd>Z</kbd></dt><dd data-i18n="back">B button: back, cancel</dd></div>
-        <div><dt><kbd>Enter</kbd></dt><dd data-i18n="menu">Start: open the menu</dd></div>
-        <div><dt><kbd data-i18n="rightShift">Right Shift</kbd></dt><dd data-i18n="select">Select</dd></div>
-      </dl>
-      <p class="guide-note" data-i18n="touch">On a phone or tablet, use the buttons under the screen.</p>
     </section>
 
     <footer class="footer">

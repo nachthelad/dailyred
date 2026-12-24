@@ -36,8 +36,14 @@ ROM="$GAME/pokefirered_modern.gba"
 mkdir -p "$ROOT/web/game"
 rm -f "$ROOT/web/game/dailyred.gba"
 gzip -9 -n -c "$ROM" > "$ROOT/web/game/dailyred.gba.gz"
-# RED's battle sprite for the site's title card (from the decomp, like the ROM).
+# Official FireRed boss battle sprites for the site's title card (from the decomp, like the ROM).
 cp "$GAME/graphics/trainers/front_pics/red_front_pic.png" "$ROOT/web/game/red.png"
+cp "$GAME/graphics/trainers/front_pics/champion_rival_front_pic.png" "$ROOT/web/game/blue.png"
+cp "$GAME/graphics/trainers/front_pics/elite_four_lance_front_pic.png" "$ROOT/web/game/lance.png"
+cp "$GAME/graphics/trainers/front_pics/elite_four_lorelei_front_pic.png" "$ROOT/web/game/lorelei.png"
+cp "$GAME/graphics/trainers/front_pics/elite_four_bruno_front_pic.png" "$ROOT/web/game/bruno.png"
+cp "$GAME/graphics/trainers/front_pics/elite_four_agatha_front_pic.png" "$ROOT/web/game/agatha.png"
+cp "$GAME/graphics/trainers/front_pics/leader_giovanni_front_pic.png" "$ROOT/web/game/giovanni.png"
 echo
 echo "Built $ROM"
 echo "Website copy: web/game/dailyred.gba.gz ($(wc -c < "$ROOT/web/game/dailyred.gba.gz" | tr -d ' ') bytes)"

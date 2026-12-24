@@ -1,11 +1,12 @@
 // Bump this version whenever a shipped browser asset changes. New workers wait
 // until the app confirms it is idle (title/error) via SKIP_WAITING, so an active
 // battle is never interrupted or reloaded.
-const CACHE = 'dailyred-v14';
+const CACHE = 'dailyred-v17';
 const SHELL = [
   './', 'index.html', 'app.js', 'daily.js', 'game-files.js', 'game-link.js',
   'i18n.js', 'rom-config.js', 'pwa.js', 'style.css', 'favicon.svg',
-  'manifest.webmanifest', 'flags/es.svg', 'flags/en.svg', 'game/red.png',
+  'manifest.webmanifest', 'flags/es.svg', 'flags/en.svg',
+  'game/red.png', 'game/blue.png', 'game/lance.png', 'game/lorelei.png', 'game/bruno.png', 'game/agatha.png', 'game/giovanni.png',
   'vendor/nostalgist.js', 'vendor/pixelify-sans.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
 ];

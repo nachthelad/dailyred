@@ -3,6 +3,8 @@ import { t } from './i18n.js';
 export function setupPwa() {
   const button = document.getElementById('install');
   const panel = document.getElementById('install-panel');
+  const backdrop = document.getElementById('install-backdrop');
+  const callout = document.getElementById('install-callout');
   const action = document.getElementById('install-action');
   const help = document.getElementById('install-help');
   const standalone = matchMedia('(display-mode: standalone)');
@@ -13,6 +15,9 @@ export function setupPwa() {
     clearTimeout(timer);
     if (panel.contains(document.activeElement)) button.focus();
     panel.hidden = true;
+    delete panel.dataset.mode;
+    if (backdrop) backdrop.hidden = true;
+    button.classList.remove('is-spotlight');
     button.setAttribute('aria-expanded', 'false');
   };
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
@@ -21,6 +26,7 @@ export function setupPwa() {
     button.hidden = installed;
     button.title = t('install');
     button.setAttribute('aria-label', t('install'));
+    if (callout) callout.textContent = t('installCallout');
     action.textContent = t('install');
     action.hidden = !opportunity;
     help.textContent = t(opportunity ? 'installHint' : ios ? 'installIos' : 'installMenu');
@@ -30,14 +36,25 @@ export function setupPwa() {
     if (installed) return;
     clearTimeout(timer);
     refresh();
+    panel.dataset.mode = auto ? 'callout' : 'panel';
     panel.hidden = false;
+    if (backdrop) backdrop.hidden = !auto;
+    button.classList.toggle('is-spotlight', auto);
     button.setAttribute('aria-expanded', 'true');
     if (auto) timer = setTimeout(close, 3000);
   }
-  button.addEventListener('click', () => panel.hidden ? open() : close());
+  button.addEventListener('click', () => (panel.hidden || panel.dataset.mode === 'callout') ? open(false) : close());
+  document.addEventListener('pointerdown', event => {
+    if (panel.dataset.mode === 'callout' && !panel.contains(event.target) && !button.contains(event.target)) {
+      close();
+    }
+  });
   document.getElementById('install-close').addEventListener('click', close);
   panel.addEventListener('keydown', event => {
     if (event.key === 'Escape') close();
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panel.dataset.mode === 'callout') close();
   });
   // Allow time to read when interacting with the automatic invitation.
   panel.addEventListener('focusin', () => clearTimeout(timer));
