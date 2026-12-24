@@ -1,6 +1,7 @@
 // Bump this version whenever a shipped browser asset changes. New workers wait
-// for all existing clients to close: never replace/reload an active battle.
-const CACHE = 'dailyred-v9';
+// until the app confirms it is idle (title/error) via SKIP_WAITING, so an active
+// battle is never interrupted or reloaded.
+const CACHE = 'dailyred-v10';
 const SHELL = [
   './', 'index.html', 'app.js', 'daily.js', 'game-files.js', 'game-link.js',
   'i18n.js', 'rom-config.js', 'pwa.js', 'style.css', 'favicon.svg',
@@ -15,8 +16,16 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith('dailyred-') && key !== CACHE).map(key => caches.delete(key)))));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith('dailyred-') && key !== CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('fetch', event => {
   const request = event.request;

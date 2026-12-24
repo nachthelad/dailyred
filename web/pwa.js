@@ -69,8 +69,55 @@ export function setupPwa() {
     sessionStorage.setItem('dailyred-install-shown', '1');
   } catch { /* one invitation per document if storage is blocked */ }
   if (!shown && !installed) open(true);
-  if ('serviceWorker' in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline cache unavailable', error));
+  let pendingWorker = null;
+  let updateReady = false;
+  let reloading = false;
+  const isSafeToReload = () => {
+    const state = document.querySelector('.app')?.dataset.state;
+    return state === 'title' || state === 'error';
+  };
+  function applyPendingUpdate() {
+    if (!isSafeToReload()) return;
+    if (updateReady && !reloading) {
+      reloading = true;
+      location.reload();
+      return;
+    }
+    if (pendingWorker) {
+      pendingWorker.postMessage({ type: 'SKIP_WAITING' });
+      pendingWorker = null;
+    }
   }
-  return { refresh };
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      if (reloading) return;
+      updateReady = true;
+      applyPendingUpdate();
+    });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => {
+      const queue = worker => {
+        if (!worker) return;
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          pendingWorker = worker;
+          applyPendingUpdate();
+        }
+      };
+      if (registration.waiting) queue(registration.waiting);
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => queue(installing));
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isSafeToReload()) registration.update().catch(() => {});
+      });
+      registration.update().catch(() => {});
+    }).catch(error => console.warn('Offline cache unavailable', error));
+  }
+  return { refresh, applyPendingUpdate };
 }

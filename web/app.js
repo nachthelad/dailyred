@@ -86,6 +86,7 @@ function setState(state) {
   const playing = state === 'playing';
   showFullscreen();
   for (const button of ui.language.querySelectorAll('button')) button.disabled = state === 'loading' || playing;
+  if (state === 'title' || state === 'error') pwa.applyPendingUpdate();
 }
 
 // --- Title card ------------------------------------------------------------------

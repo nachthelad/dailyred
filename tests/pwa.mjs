@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
-import { startServer, launchBrowser, sleep } from './lib.mjs';
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { startServer, launchBrowser, sleep, ROOT } from './lib.mjs';
 const out = 'output/playwright/pwa';
 mkdirSync(out, { recursive: true });
 const server = await startServer(), browser = await launchBrowser();
@@ -79,5 +81,42 @@ try {
   await fallback.goto(`${server.url}/?lang=en`);
   assert.equal(await fallback.locator('#install').isVisible(), false);
   assert.equal(await fallback.locator('#install-panel').isVisible(), false);
-  console.log('PASS: 3s invitation/reopen/native-event consumption; standalone; manifest/icons; offline real ROM boot; mobile layout without capture/record controls; no page errors.');
+  // Automatic SW update reloads when idle (title), never while choosing/playing.
+  let swVersion = 'v-test-1';
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+  const updateServer = createServer((req, res) => {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
+    const file = join(ROOT, 'web', rel);
+    try {
+      let body = readFileSync(file);
+      if (rel === 'sw.js') body = Buffer.from(body.toString('utf8').replace(/const CACHE = '[^']+';/, `const CACHE = 'dailyred-${swVersion}';`));
+      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+      res.end(body);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise(resolve => updateServer.listen(0, '127.0.0.1', resolve));
+  const updateUrl = `http://127.0.0.1:${updateServer.address().port}`;
+  try {
+    const updater = await browser.newPage();
+    await updater.goto(`${updateUrl}/?lang=es`);
+    await updater.waitForFunction(() => navigator.serviceWorker.controller);
+    // While choosing/playing, an incoming SW update must wait instead of reloading.
+    await updater.click('#play');
+    await updater.evaluate(() => { window.__marker = 'before-update'; });
+    swVersion = 'v-test-2';
+    await updater.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg.update();
+    });
+    await updater.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
+    assert.equal(await updater.evaluate(() => window.__marker), 'before-update', 'active session is never reloaded mid-flow');
+    // Returning to title activates the waiting SW and reloads automatically.
+    const reloaded = updater.waitForNavigation({ waitUntil: 'load', timeout: 15000 });
+    await updater.click('#choice-back');
+    await reloaded;
+    assert.equal(await updater.evaluate(() => window.__marker), undefined, 'returning to title activates new SW and reloads automatically');
+    await updater.close();
+  } finally { updateServer.close(); }
+  console.log('PASS: 3s invitation/reopen/native-event consumption; standalone; manifest/icons; offline real ROM boot; safe auto-update on new SW; mobile layout without capture/record controls; no page errors.');
 } finally { await browser.close(); server.close(); }
