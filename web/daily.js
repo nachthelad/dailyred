@@ -63,6 +63,7 @@ const EMPTY = {
   lastMode: null,
   lastRevision: 0,
   pending: null,
+  pendingMode: null,
   pendingRevision: 0,
   attemptsDate: null,
   attemptsUsed: 0,
@@ -118,10 +119,11 @@ export function currentStreaks(stats, date) {
 
 // From the moment RED's battle starts this life is committed, so leaving
 // mid-battle costs that life (see settleAbandonedGame).
-export function markBattleStarted(stats, date) {
+export function markBattleStarted(stats, date, mode = null) {
   const revision = dailyRevision(date);
   if ((stats.pending === date && (stats.pendingRevision ?? 0) === revision) || resultFor(stats, date)) return;
   stats.pending = date;
+  stats.pendingMode = mode;
   stats.pendingRevision = revision;
   save(stats);
 }
@@ -135,12 +137,14 @@ export function recordResult(stats, date, won, revision = dailyRevision(date), m
   if (sameDay && (dailyRevision(date) === 0 || (stats.lastRevision ?? 0) >= revision)) return;
   if (dailyRevision(date) > 0 && stats.attemptsDate === date && revision < (stats.attemptsRevision ?? 0)) return;
 
+  const resolvedMode = mode ?? stats.pendingMode ?? null;
   const used = attemptsFor(stats, date, revision);
   const nextUsed = Math.min(DAILY_LIVES, used + 1);
   stats.attemptsDate = date;
   stats.attemptsUsed = nextUsed;
   stats.attemptsRevision = revision;
   stats.pending = null;
+  stats.pendingMode = null;
   stats.pendingRevision = 0;
 
   const dayFinished = won || nextUsed >= DAILY_LIVES;
@@ -158,7 +162,7 @@ export function recordResult(stats, date, won, revision = dailyRevision(date), m
     }
     stats.lastPlayed = date;
     stats.lastResult = won ? 'won' : 'lost';
-    stats.lastMode = mode ?? stats.lastMode ?? null;
+    stats.lastMode = resolvedMode;
     stats.lastRevision = revision;
   }
   save(stats);
@@ -168,6 +172,7 @@ export function recordResult(stats, date, won, revision = dailyRevision(date), m
 export function settleAbandonedGame(stats) {
   if (stats.pending) {
     const pendingDate = stats.pending;
+    const pendingMode = stats.pendingMode ?? null;
     const pendingRevision = stats.pendingRevision ?? 0;
     // A pre-reset abandoned battle settles against revision 0, not the reopened slot.
     if (dailyRevision(pendingDate) > 0 && pendingRevision < dailyRevision(pendingDate)) {
@@ -175,8 +180,9 @@ export function settleAbandonedGame(stats) {
       stats.attemptsUsed = DAILY_LIVES - 1;
       stats.attemptsRevision = pendingRevision;
     }
-    recordResult(stats, pendingDate, false, pendingRevision);
+    recordResult(stats, pendingDate, false, pendingRevision, pendingMode);
     stats.pending = null;
+    stats.pendingMode = null;
     stats.pendingRevision = 0;
     save(stats);
   }

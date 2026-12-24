@@ -118,8 +118,19 @@ test('reopening on 2026-12-23 resets today to 3 fresh lives while keeping all-ti
   assert.equal(livesRemaining(stats, '2026-12-23'), 3);
   assert.deepEqual([stats.wins, stats.losses, stats.winStreak, stats.dayStreak], [6, 2, 3, 5]);
 
-  recordResult(stats, '2026-12-23', true);
+  recordResult(stats, '2026-12-23', true, undefined, 'blue');
   assert.equal(resultFor(loadStats(), '2026-12-23'), 'won');
   assert.equal(livesRemaining(loadStats(), '2026-12-23'), 0);
+  assert.equal(saved.lastMode, 'blue');
   assert.deepEqual([saved.wins, saved.losses, saved.winStreak, saved.dayStreak], [7, 2, 1, 5]);
+});
+
+test('winning with a trainer team saves lastMode and does not bleed into the next day', () => {
+  const stats = loadStats();
+  markBattleStarted(stats, '2026-12-25', 'steven');
+  recordResult(stats, '2026-12-25', true, undefined, 'steven');
+  assert.equal(saved.lastMode, 'steven');
+
+  recordResult(stats, '2026-12-26', true);
+  assert.equal(saved.lastMode, null);
 });

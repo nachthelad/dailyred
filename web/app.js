@@ -63,6 +63,7 @@ let emu = null;
 let readGame = null;
 let pollTimer = null;
 let runDate = null;
+let runMode = 'random';
 let battleSeen = false;
 let resultRecorded = false;
 let muted = session.get('dailyred-muted') === '1';
@@ -207,6 +208,7 @@ async function startRun() {
     }, getLanguage());
 
     runDate = today();
+    runMode = teamMode;
     stats = loadStats(); // another tab may have played meanwhile
     if (!practiceSeed && resultFor(stats, runDate)) {
       renderTitle();
@@ -216,8 +218,8 @@ async function startRun() {
     const seed = practiceSeed ?? dailySeed(runDate);
     const livesLeft = practiceSeed ? 1 : livesRemaining(stats, runDate);
     const rom = practiceSeed
-      ? injectConfig(files.rom, { seed, teamMode })
-      : injectConfig(files.rom, { seed, teamMode, wins: stats.wins, battles: stats.wins + stats.losses, daily: true, livesLeft });
+      ? injectConfig(files.rom, { seed, teamMode: runMode })
+      : injectConfig(files.rom, { seed, teamMode: runMode, wins: stats.wins, battles: stats.wins + stats.losses, daily: true, livesLeft });
 
     ui.loadingText.textContent = t('starting');
     ui.loadingDetail.textContent = '';
@@ -277,17 +279,17 @@ function watchGame() {
   if (!status || practiceSeed) return;
   if (status.phase >= PHASE.BATTLE) {
     battleSeen = true;
-    if (!resultRecorded) markBattleStarted(stats, runDate);
+    if (!resultRecorded) markBattleStarted(stats, runDate, runMode);
   } else if (battleSeen && status.result === RESULT.NONE && !resultRecorded) {
     // The game restarted mid-battle: that costs a life, like leaving the page.
     resultRecorded = true;
-    recordResult(stats, runDate, false);
+    recordResult(stats, runDate, false, undefined, runMode);
     endDailyGame(0);
     return;
   }
   if (status.result !== RESULT.NONE && !resultRecorded) {
     resultRecorded = true;
-    recordResult(stats, runDate, status.result === RESULT.WON, undefined, teamMode);
+    recordResult(stats, runDate, status.result === RESULT.WON, undefined, runMode);
   }
   if (status.phase === PHASE.FINISHED) endDailyGame(1000);
 }
@@ -382,34 +384,37 @@ onClick(ui.footerShare, async () => {
 });
 
 onClick(ui.share, async () => {
+  stats = loadStats();
   const date = titleDate || today();
   const result = resultFor(stats, date);
   if (!result) return;
   const used = Math.max(1, Math.min(DAILY_LIVES, Number(stats.attemptsUsed) || (result === 'won' ? 1 : DAILY_LIVES)));
   const remaining = result === 'won' ? DAILY_LIVES - used + 1 : 0;
   const hearts = '❤️'.repeat(remaining) + '🖤'.repeat(DAILY_LIVES - remaining);
-  const modeKey = MODE_I18N[stats.lastMode] || 'modeRandom';
+  const modeKey = MODE_I18N[stats.lastMode] || null;
   const { winStreak } = currentStreaks(stats, date);
-  const text = t(result === 'won' ? 'shareWin' : 'shareLoss', {
+  const template = result === 'won' ? (modeKey ? 'shareWin' : 'shareWinNoMode') : 'shareLoss';
+  const text = t(template, {
     date,
     hearts,
     used,
     total: DAILY_LIVES,
-    mode: t(modeKey),
+    mode: modeKey ? t(modeKey) : '',
     streak: winStreak,
-    url: `${location.origin}/`,
+    url: shareUrl(),
   });
-  try {
-    if (navigator.share) {
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
       await navigator.share({ title: 'Daily Red', text });
       return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
     }
-  } catch { /* user cancelled native share sheet */ return; }
-  try {
-    await navigator.clipboard.writeText(text);
+  }
+  if (await copyText(text)) {
     ui.share.textContent = t('shared');
     setTimeout(() => { if (!ui.played.hidden) ui.share.textContent = t('share'); }, 2000);
-  } catch { /* clipboard unavailable */ }
+  }
 });
 
 onClick(ui.sound, () => {
