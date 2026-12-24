@@ -1023,7 +1023,7 @@ index 64c9e59..b3df063 100644
  
      return gTrainers[trainerNum].partySize;
 diff --git a/src/battle_setup.c b/src/battle_setup.c
-index 6d62084..44f97e4 100644
+index 6d62084..5d18cb7 100644
 --- a/src/battle_setup.c
 +++ b/src/battle_setup.c
 @@ -468,6 +468,11 @@ u8 BattleSetup_GetTerrainId(void)
@@ -1038,7 +1038,33 @@ index 6d62084..44f97e4 100644
      PlayerGetDestCoords(&x, &y);
      tileBehavior = MapGridGetMetatileBehaviorAt(x, y);
      if (MetatileBehavior_IsTallGrass(tileBehavior))
-@@ -896,7 +901,9 @@ void ClearTrainerFlag(u16 trainerId)
+@@ -632,13 +637,21 @@ static u8 GetTrainerBattleTransition(void)
+         return B_TRANSITION_BLUE;
+     if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_ELITE_FOUR)
+     {
+-        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LORELEI || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LORELEI_2)
++        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LORELEI
++         || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LORELEI_2
++         || gTrainerBattleOpponent_A == TRAINER_DAILYRED_LORELEI)
+             return B_TRANSITION_LORELEI;
+-        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_BRUNO || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_BRUNO_2)
++        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_BRUNO
++         || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_BRUNO_2
++         || gTrainerBattleOpponent_A == TRAINER_DAILYRED_BRUNO)
+             return B_TRANSITION_BRUNO;
+-        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_AGATHA || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_AGATHA_2)
++        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_AGATHA
++         || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_AGATHA_2
++         || gTrainerBattleOpponent_A == TRAINER_DAILYRED_AGATHA)
+             return B_TRANSITION_AGATHA;
+-        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LANCE || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LANCE_2)
++        if (gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LANCE
++         || gTrainerBattleOpponent_A == TRAINER_ELITE_FOUR_LANCE_2
++         || gTrainerBattleOpponent_A == TRAINER_DAILYRED_LANCE)
+             return B_TRANSITION_LANCE;
+         return B_TRANSITION_BLUE;
+     }
+@@ -896,7 +909,9 @@ void ClearTrainerFlag(u16 trainerId)
  void StartTrainerBattle(void)
  {
      gBattleTypeFlags = BATTLE_TYPE_TRAINER;

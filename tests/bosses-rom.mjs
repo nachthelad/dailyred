@@ -19,41 +19,57 @@ function decodeGen3Upper(bytes) {
 
 const EXPECTED_BOSSES = [
   {
-    id: 'red', trainerId: 743, spawn: [9, 18], talk: [9, 12], rivalName: 'RED',
+    id: 'red', trainerId: 743, spawn: [9, 18], talk: [9, 12], rivalName: 'RED', mugshotTask: null,
     species: ['PIKACHU', 'ESPEON', 'SNORLAX', 'VENUSAUR', 'CHARIZARD', 'BLASTOISE'],
     items: ['LIGHT_BALL', 'TWISTED_SPOON', 'LEFTOVERS', 'MIRACLE_SEED', 'CHARCOAL', 'MYSTIC_WATER'],
   },
   {
-    id: 'blue', trainerId: 744, spawn: [6, 13], talk: [6, 9], rivalName: 'BLUE',
+    id: 'blue', trainerId: 744, spawn: [6, 13], talk: [6, 9], rivalName: 'BLUE', mugshotTask: 'Task_Blue',
     species: ['HERACROSS', 'ALAKAZAM', 'TYRANITAR', 'EXEGGUTOR', 'GYARADOS', 'CHARIZARD'],
     items: ['FOCUS_BAND', 'TWISTED_SPOON', 'HARD_STONE', 'MIRACLE_SEED', 'MYSTIC_WATER', 'SITRUS_BERRY'],
   },
   {
-    id: 'lance', trainerId: 745, spawn: [6, 13], talk: [6, 9], rivalName: 'RED',
+    id: 'lance', trainerId: 745, spawn: [6, 13], talk: [6, 9], rivalName: 'RED', mugshotTask: 'Task_Lance',
     species: ['GYARADOS', 'KINGDRA', 'CHARIZARD', 'AERODACTYL', 'DRAGONITE', 'DRAGONITE'],
     items: ['LEFTOVERS', 'MYSTIC_WATER', 'CHARCOAL', 'HARD_STONE', 'DRAGON_FANG', 'PERSIM_BERRY'],
   },
   {
-    id: 'lorelei', trainerId: 746, spawn: [6, 10], talk: [6, 6], rivalName: 'RED',
+    id: 'lorelei', trainerId: 746, spawn: [6, 10], talk: [6, 6], rivalName: 'RED', mugshotTask: 'Task_Lorelei',
     species: ['DEWGONG', 'CLOYSTER', 'SLOWBRO', 'PILOSWINE', 'JYNX', 'LAPRAS'],
     items: ['LEFTOVERS', 'NEVER_MELT_ICE', 'QUICK_CLAW', 'SOFT_SAND', 'TWISTED_SPOON', 'CHERI_BERRY'],
   },
   {
-    id: 'bruno', trainerId: 747, spawn: [6, 10], talk: [6, 6], rivalName: 'RED',
+    id: 'bruno', trainerId: 747, spawn: [6, 10], talk: [6, 6], rivalName: 'RED', mugshotTask: 'Task_Bruno',
     species: ['STEELIX', 'HITMONCHAN', 'HITMONLEE', 'HITMONTOP', 'POLIWRATH', 'MACHAMP'],
     items: ['LEFTOVERS', 'BLACK_BELT', 'SCOPE_LENS', 'QUICK_CLAW', 'MYSTIC_WATER', 'PERSIM_BERRY'],
   },
   {
-    id: 'agatha', trainerId: 748, spawn: [6, 10], talk: [6, 6], rivalName: 'RED',
+    id: 'agatha', trainerId: 748, spawn: [6, 10], talk: [6, 6], rivalName: 'RED', mugshotTask: 'Task_Agatha',
     species: ['GENGAR', 'CROBAT', 'MISDREAVUS', 'ARBOK', 'MUK', 'GENGAR'],
     items: ['SPELL_TAG', 'POISON_BARB', 'LEFTOVERS', 'QUICK_CLAW', 'LUM_BERRY', 'CHESTO_BERRY'],
   },
   {
-    id: 'giovanni', trainerId: 749, spawn: [2, 7], talk: [2, 3], rivalName: 'RED',
+    id: 'giovanni', trainerId: 749, spawn: [2, 7], talk: [2, 3], rivalName: 'RED', mugshotTask: null,
     species: ['DUGTRIO', 'PERSIAN', 'NIDOQUEEN', 'NIDOKING', 'KANGASKHAN', 'RHYDON'],
     items: ['SOFT_SAND', 'SILK_SCARF', 'POISON_BARB', 'SCOPE_LENS', 'LEFTOVERS', 'SITRUS_BERRY'],
   },
 ];
+
+const MUGSHOT_TASKS = new Map(
+  ['Task_Lorelei', 'Task_Bruno', 'Task_Agatha', 'Task_Lance', 'Task_Blue']
+    .map((name) => [symbol(name) & ~1, name]),
+);
+const gTasksAddr = symbol('gTasks');
+
+function activeMugshotTask(mem) {
+  const tasks = mem.read(gTasksAddr, 16 * 40);
+  for (let i = 0; i < 16; i++) {
+    if (!tasks[i * 40 + 4]) continue;
+    const name = MUGSHOT_TASKS.get(tasks.readUInt32LE(i * 40) & ~1);
+    if (name) return name;
+  }
+  return null;
+}
 
 const filter = process.argv.slice(2);
 const bossesToRun = filter.length ? EXPECTED_BOSSES.filter((b) => filter.includes(b.id)) : EXPECTED_BOSSES;
@@ -74,7 +90,21 @@ try {
     const rivalName = decodeGen3Upper(start.mem.read(sb1 + 0x3A4C, 8));
     assert.equal(rivalName, boss.rivalName, `${boss.id}: expected rivalName ${boss.rivalName}, got ${rivalName}`);
 
-    await startBossBattle(page, boss.talk[0], boss.talk[1]);
+    const seenMugshots = new Set();
+    await startBossBattle(page, boss.talk[0], boss.talk[1], {
+      onWait: (status) => {
+        const task = activeMugshotTask(status.mem);
+        if (task) {
+          seenMugshots.add(task);
+          return false; // don't mash A during the mugshot animation
+        }
+      },
+    });
+    assert.deepEqual(
+      [...seenMugshots],
+      boss.mugshotTask ? [boss.mugshotTask] : [],
+      `${boss.id}: unexpected battle transition mugshot ${JSON.stringify([...seenMugshots])}`,
+    );
     const battle = await getStatus(page);
     assert.equal(battle.inBattle, true, `${boss.id}: expected battle active`);
 

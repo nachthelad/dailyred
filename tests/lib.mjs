@@ -266,13 +266,18 @@ export async function forceLoss(page) {
 
 // From the start tile: walk straight north to stand right below a boss, talk,
 // and wait for the battle's turn menu.
-export async function startBossBattle(page, x, y) {
+export async function startBossBattle(page, x, y, { onWait } = {}) {
   await walkTo(page, [[x, y]]);
   await face(page, 'up');
   await press(page, 'a');
-  for (let i = 0; i < 24 && !(await getStatus(page)).inBattle; i++) {
-    await sleep(500);
-    await press(page, 'a');
+  const stepMs = onWait ? 180 : 500;
+  const maxSteps = onWait ? 65 : 24;
+  for (let i = 0; i < maxSteps; i++) {
+    const status = await getStatus(page);
+    if (status.inBattle) break;
+    const holdA = onWait ? onWait(status) === false : false;
+    await sleep(stepMs);
+    if (!holdA) await press(page, 'a');
   }
   if (!(await getStatus(page)).inBattle) throw new Error(`battle did not start at (${x},${y})`);
   for (let i = 0; i < 12; i++) { await sleep(700); await press(page, 'a'); }
