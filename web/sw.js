@@ -1,13 +1,13 @@
 // Bump this version whenever a shipped browser asset changes. New workers wait
 // until the app confirms it is idle (title/error) via SKIP_WAITING, so an active
 // battle is never interrupted or reloaded.
-const CACHE = 'dailyred-v10';
+const CACHE = 'dailyred-v11';
 const SHELL = [
   './', 'index.html', 'app.js', 'daily.js', 'game-files.js', 'game-link.js',
   'i18n.js', 'rom-config.js', 'pwa.js', 'style.css', 'favicon.svg',
   'manifest.webmanifest', 'flags/es.svg', 'flags/en.svg', 'game/red.png',
   'vendor/nostalgist.js', 'vendor/pixelify-sans.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
 ];
 const LAZY = ['game/dailyred.gba.gz', 'game/dailyred-es.gba.gz', 'vendor/mgba_libretro.js', 'vendor/mgba_libretro.wasm'];
 const absolute = path => new URL(path, self.registration.scope).href;
@@ -16,13 +16,8 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => key.startsWith('dailyred-') && key !== CACHE)
-      .map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith('dailyred-') && key !== CACHE).map(key => caches.delete(key)))));
 });
 self.addEventListener('message', event => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();

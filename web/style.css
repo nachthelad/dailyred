@@ -61,7 +61,13 @@ a { color: inherit; text-underline-offset: 3px; }
 .app {
   max-width: calc(var(--column) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 40px var(--gutter) 48px;
+  padding: max(32px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: contain; }
+  .app { padding-top: max(16px, env(safe-area-inset-top)); }
+  .masthead { margin-bottom: 16px; }
 }
 
 /* Masthead ----------------------------------------------------------------- */
@@ -104,13 +110,18 @@ a { color: inherit; text-underline-offset: 3px; }
   container-type: size; /* the title card scales with the screen (cqh units) */
 }
 
-/* Nostalgist sets inline sizes on the canvas; the screen box decides the real size. */
+/* Keep the WebGL canvas at native GBA size (240x160) and GPU-scale via transform
+   so RetroArch's ResizeObserver never allocates giant fullscreen framebuffers. */
 .game-canvas {
   position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
+  top: 0;
+  left: 0;
+  width: 240px !important;
+  height: 160px !important;
+  transform-origin: top left;
   image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  will-change: transform;
 }
 
 .card {
@@ -240,6 +251,7 @@ a { color: inherit; text-underline-offset: 3px; }
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 1.2cqh;
 }
 
@@ -252,6 +264,16 @@ a { color: inherit; text-underline-offset: 3px; }
   color: #b9c8d5;
   font-variant-numeric: tabular-nums;
 }
+
+.button-share {
+  margin-top: 0.6cqh;
+  padding: max(6px, 1.6cqh) max(14px, 4cqh);
+  font-size: max(13px, 4cqh);
+  border-color: #657e96;
+  color: var(--on-dark);
+}
+
+.button-share:hover { border-color: #b9c8d5; }
 
 /* Snow on the title card: the page's one piece of ambient motion. */
 .snow {
@@ -435,25 +457,144 @@ a { color: inherit; text-underline-offset: 3px; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 16px;
+  align-items: center;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: var(--bezel);
   color: var(--on-dark);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .console:fullscreen .bezel {
-  width: min(100%, calc((100vh - 120px) * 1.5));
+  width: min(100%, calc((100dvh - 104px) * 1.5));
   margin: 0 auto;
   padding: 0;
 }
 
-.console:fullscreen .toolbar { justify-content: center; }
+.console:fullscreen .toolbar {
+  justify-content: center;
+  margin-top: 10px;
+}
+
 .console:fullscreen .button-quiet { border-color: #3a4c5e; }
 
 /* The controls need their own surface: fullscreen uses the bezel color too. */
-.console:fullscreen .pad { --bezel: #526a80; }
+.console:fullscreen .pad {
+  --bezel: #526a80;
+  width: min(100%, 440px);
+  margin-top: 10px;
+  padding: 10px 8px 4px;
+}
 
-@media (pointer: coarse) {
-  .console:fullscreen .bezel { width: min(100%, calc((100vh - 360px) * 1.5)); }
+@media (pointer: coarse) and (orientation: portrait) {
+  .console:fullscreen { justify-content: space-between; }
+  .console:fullscreen .bezel { width: min(100%, calc((100dvh - 300px) * 1.5)); }
+  .console:fullscreen .pad { margin-top: auto; }
+}
+
+/* Landscape handheld layout in fullscreen: D-pad left, screen center, A/B right. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .console:fullscreen {
+    display: grid;
+    grid-template-columns: 156px minmax(0, 1fr) 156px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "bar bar bar"
+      "left screen right";
+    align-items: center;
+    justify-items: center;
+    gap: 6px 10px;
+  }
+  .console:fullscreen .toolbar {
+    grid-area: bar;
+    margin: 0;
+    justify-content: flex-end;
+    width: 100%;
+  }
+  .console:fullscreen .toolbar .button { padding: 6px 12px; font-size: 14px; min-height: 36px; }
+  .console:fullscreen .toolbar .button-icon { width: 36px; height: 36px; flex: 0 0 36px; }
+  .console:fullscreen .bezel {
+    grid-area: screen;
+    width: min(100%, calc((100dvh - 64px) * 1.5));
+  }
+  .console:fullscreen .pad {
+    display: contents;
+    --bezel: #526a80;
+  }
+  .console:fullscreen .dpad {
+    grid-area: left;
+    align-self: center;
+    justify-self: center;
+  }
+  .console:fullscreen .face {
+    grid-area: right;
+    align-self: center;
+    justify-self: center;
+    padding-right: 0;
+  }
+  .console:fullscreen .meta {
+    grid-area: bar;
+    justify-self: start;
+    gap: 10px;
+  }
+  .console:fullscreen .pad-pill { padding: 6px 14px; font-size: 13px; }
+}
+
+/* Challenge brief & playable teams ----------------------------------------- */
+
+.brief {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 2px solid var(--line);
+}
+
+.brief-intro {
+  margin: 0 0 18px;
+  max-width: 62ch;
+  color: var(--text);
+}
+
+.rules-grid,
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rule-card,
+.roster-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.rule-card h3,
+.roster-card h4 {
+  margin: 0 0 6px;
+  font: 600 16px/1.2 var(--font-pixel);
+}
+
+.rule-card p,
+.roster-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.roster-heading {
+  margin: 22px 0 12px;
+  font: 600 18px/1.2 var(--font-pixel);
+}
+
+@media (max-width: 640px) {
+  .rules-grid,
+  .roster-grid { grid-template-columns: 1fr; }
 }
 
 /* Guide -------------------------------------------------------------------- */

@@ -10,7 +10,8 @@ try {
   const page = await browser.newPage();
   for (const [name, size, padding] of [
     ['icon-192.png', 192, 0], ['icon-512.png', 512, 0],
-    ['maskable-512.png', 512, 0.15], ['apple-touch-icon.png', 180, 0.08],
+    ['maskable-192.png', 192, 0.15], ['maskable-512.png', 512, 0.15],
+    ['apple-touch-icon.png', 180, 0.08],
   ]) {
     const base64 = await page.evaluate(async ({ source, size, padding }) => {
       const image = new Image();

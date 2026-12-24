@@ -33,6 +33,7 @@ const ui = {
   played: $('played'),
   playedResult: $('played-result'),
   playedNext: $('played-next'),
+  share: $('share'),
   practiceNote: $('practice-note'),
   loadingText: $('loading-text'),
   loadingDetail: $('loading-detail'),
@@ -66,6 +67,26 @@ let starting = false;
 let titleDate = null;
 let teamMode = 'random';
 const pwa = setupPwa();
+
+const GBA_WIDTH = 240;
+const GBA_HEIGHT = 160;
+const MODE_I18N = {
+  random: 'modeRandom', fire: 'modeFire', water: 'modeWater', grass: 'modeGrass',
+  fighting: 'modeFighting', electric: 'modeElectric', rock: 'modeRock',
+  blue: 'trainerBlue', blaine: 'trainerBlaine', giovanni: 'trainerGiovanni', lance: 'trainerLance',
+  steven: 'trainerSteven', wallace: 'trainerWallace', sidney: 'trainerSidney', drake: 'trainerDrake',
+};
+
+function syncCanvasScale() {
+  const canvas = screen.querySelector('.game-canvas');
+  if (!canvas) return;
+  const { width, height } = screen.getBoundingClientRect();
+  if (!width || !height) return;
+  canvas.style.transform = `scale(${width / GBA_WIDTH}, ${height / GBA_HEIGHT})`;
+}
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(syncCanvasScale).observe(screen);
+}
 
 // RetroArch opens a Web Audio context for each emulator and never closes it,
 // so a restart would leave one running (and browsers cap how many a page can
@@ -118,7 +139,10 @@ function renderTitle() {
   ui.choiceNote.textContent = !practiceSeed && lives < DAILY_LIVES
     ? t('choiceNoteLeft', { lives, total: DAILY_LIVES })
     : t('choiceNote');
-  if (result) ui.playedResult.textContent = t(result === 'won' ? 'won' : 'lost');
+  if (result) {
+    ui.playedResult.textContent = t(result === 'won' ? 'won' : 'lost');
+    ui.share.textContent = t('share');
+  }
   updateCountdown();
 }
 
@@ -199,21 +223,26 @@ async function startRun() {
     const canvas = document.createElement('canvas');
     canvas.className = 'game-canvas';
     screen.prepend(canvas);
+    syncCanvasScale();
     emu = await Nostalgist.launch({
       core: 'mgba',
       element: canvas,
-      size: { width: 720, height: 480 }, // render at 3x; CSS scales it to fit
+      size: { width: GBA_WIDTH, height: GBA_HEIGHT }, // native GBA size; GPU scales via CSS transform
       rom: { fileName: 'dailyred.gba', fileContent: new Blob([rom]) },
       resolveCoreJs: () => files.coreJs,
       resolveCoreWasm: () => files.coreWasm,
       retroarchConfig: {
         audio_mute_enable: muted,
+        audio_latency: 96,
+        video_smooth: false,
+        video_vsync: true,
         // The site never makes save states itself; uncompressed ones let the
         // debugging tools in tests/ read the game's RAM.
         savestate_file_compression: false,
         savestate_thumbnail_enable: false,
       },
     });
+    syncCanvasScale();
 
     readGame = createGameLink(emu, seed);
     battleSeen = false;
@@ -255,7 +284,7 @@ function watchGame() {
   }
   if (status.result !== RESULT.NONE && !resultRecorded) {
     resultRecorded = true;
-    recordResult(stats, runDate, status.result === RESULT.WON);
+    recordResult(stats, runDate, status.result === RESULT.WON, undefined, teamMode);
   }
   if (status.phase === PHASE.FINISHED) endDailyGame(1000);
 }
@@ -308,6 +337,37 @@ $('team-choice').addEventListener('keydown', event => {
 });
 onClick(ui.retry, startRun);
 
+onClick(ui.share, async () => {
+  const date = titleDate || today();
+  const result = resultFor(stats, date);
+  if (!result) return;
+  const used = Math.max(1, Math.min(DAILY_LIVES, Number(stats.attemptsUsed) || (result === 'won' ? 1 : DAILY_LIVES)));
+  const remaining = result === 'won' ? DAILY_LIVES - used + 1 : 0;
+  const hearts = '❤️'.repeat(remaining) + '🖤'.repeat(DAILY_LIVES - remaining);
+  const modeKey = MODE_I18N[stats.lastMode] || 'modeRandom';
+  const { winStreak } = currentStreaks(stats, date);
+  const text = t(result === 'won' ? 'shareWin' : 'shareLoss', {
+    date,
+    hearts,
+    used,
+    total: DAILY_LIVES,
+    mode: t(modeKey),
+    streak: winStreak,
+    url: `${location.origin}/`,
+  });
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Daily Red', text });
+      return;
+    }
+  } catch { /* user cancelled native share sheet */ return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    ui.share.textContent = t('shared');
+    setTimeout(() => { if (!ui.played.hidden) ui.share.textContent = t('share'); }, 2000);
+  } catch { /* clipboard unavailable */ }
+});
+
 onClick(ui.sound, () => {
   emu?.sendCommand('MUTE');
   muted = !muted;
@@ -331,7 +391,16 @@ function showFullscreen() {
   ui.fullscreen.textContent = t(document.fullscreenElement ? 'exitFullScreen' : 'fullScreen');
   ui.fullscreen.disabled = !document.fullscreenEnabled && !document.fullscreenElement;
 }
-document.addEventListener('fullscreenchange', showFullscreen);
+document.addEventListener('fullscreenchange', () => {
+  releaseAllButtons();
+  showFullscreen();
+  syncCanvasScale();
+  // Keep RetroArch's WebGL buffer at native GBA size so fullscreen stays 60 FPS.
+  requestAnimationFrame(() => {
+    syncCanvasScale();
+    emu?.resize({ width: GBA_WIDTH, height: GBA_HEIGHT });
+  });
+});
 
 // Don't let arrow keys and space scroll the page while playing.
 window.addEventListener('keydown', (event) => {
@@ -342,10 +411,12 @@ window.addEventListener('keydown', (event) => {
 
 // Pause when the tab is hidden.
 document.addEventListener('visibilitychange', () => {
+  releaseAllButtons();
   if (!emu) return;
   if (document.hidden) emu.pause();
   else emu.resume();
 });
+window.addEventListener('blur', releaseAllButtons);
 
 // Browsers start audio suspended unless it begins during a click; the
 // emulator starts after the download, so resume it on the next interaction.
@@ -359,26 +430,40 @@ window.addEventListener('keydown', resumeAudio);
 
 // --- Touch controls ------------------------------------------------------------
 
+const pad = document.querySelector('.pad');
+pad?.addEventListener('contextmenu', (event) => event.preventDefault());
+
+const activeButtons = new Map(); // button element -> Set of active pointerIds
+
 for (const button of document.querySelectorAll('[data-button]')) {
-  const release = () => {
-    if (!button.classList.contains('is-down')) return;
-    button.classList.remove('is-down');
-    emu?.pressUp(button.dataset.button);
+  const pointers = new Set();
+  activeButtons.set(button, pointers);
+  const releasePointer = (pointerId) => {
+    if (!pointers.delete(pointerId)) return;
+    if (pointers.size === 0 && button.classList.contains('is-down')) {
+      button.classList.remove('is-down');
+      emu?.pressUp(button.dataset.button);
+    }
   };
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    button.classList.add('is-down');
-    emu?.pressDown(button.dataset.button);
+    try { button.setPointerCapture(event.pointerId); } catch {}
+    const wasEmpty = pointers.size === 0;
+    pointers.add(event.pointerId);
+    if (wasEmpty) {
+      button.classList.add('is-down');
+      emu?.pressDown(button.dataset.button);
+    }
   });
-  button.addEventListener('pointerup', release);
-  button.addEventListener('pointercancel', release);
-  button.addEventListener('lostpointercapture', release);
+  button.addEventListener('pointerup', (event) => releasePointer(event.pointerId));
+  button.addEventListener('pointercancel', (event) => releasePointer(event.pointerId));
+  button.addEventListener('lostpointercapture', (event) => releasePointer(event.pointerId));
 }
 
 // The d-pad follows the finger, so sliding from one direction to another works.
 const dpad = document.querySelector('.dpad');
 let heldDirection = null;
+let dpadPointerId = null;
 
 function setDirection(next) {
   if (next === heldDirection) return;
@@ -399,14 +484,33 @@ function directionAt(event) {
 
 dpad.addEventListener('pointerdown', (event) => {
   event.preventDefault();
-  dpad.setPointerCapture(event.pointerId);
+  dpadPointerId = event.pointerId;
+  try { dpad.setPointerCapture(event.pointerId); } catch {}
   setDirection(directionAt(event));
 });
 dpad.addEventListener('pointermove', (event) => {
-  if (dpad.hasPointerCapture(event.pointerId)) setDirection(directionAt(event));
+  if (event.pointerId === dpadPointerId) setDirection(directionAt(event));
 });
-dpad.addEventListener('pointerup', () => setDirection(null));
-dpad.addEventListener('pointercancel', () => setDirection(null));
+const releaseDpad = (event) => {
+  if (event.pointerId !== dpadPointerId) return;
+  dpadPointerId = null;
+  setDirection(null);
+};
+dpad.addEventListener('pointerup', releaseDpad);
+dpad.addEventListener('pointercancel', releaseDpad);
+dpad.addEventListener('lostpointercapture', releaseDpad);
+
+function releaseAllButtons() {
+  dpadPointerId = null;
+  setDirection(null);
+  for (const [button, pointers] of activeButtons) {
+    pointers.clear();
+    if (button.classList.contains('is-down')) {
+      button.classList.remove('is-down');
+      emu?.pressUp(button.dataset.button);
+    }
+  }
+}
 
 // For debugging from the console and for the automated tests.
 window.dailyRed = {

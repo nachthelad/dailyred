@@ -60,6 +60,7 @@ const EMPTY = {
   dayStreak: 0,
   lastPlayed: null,
   lastResult: null,
+  lastMode: null,
   lastRevision: 0,
   pending: null,
   pendingRevision: 0,
@@ -125,7 +126,7 @@ export function markBattleStarted(stats, date) {
   save(stats);
 }
 
-export function recordResult(stats, date, won, revision = dailyRevision(date)) {
+export function recordResult(stats, date, won, revision = dailyRevision(date), mode = null) {
   // Older cached clients may carry unknown revision fields to the next date.
   // Revision metadata never alters normal rules on other days.
   if (dailyRevision(date) === 0) revision = 0;
@@ -157,6 +158,7 @@ export function recordResult(stats, date, won, revision = dailyRevision(date)) {
     }
     stats.lastPlayed = date;
     stats.lastResult = won ? 'won' : 'lost';
+    stats.lastMode = mode ?? stats.lastMode ?? null;
     stats.lastRevision = revision;
   }
   save(stats);

@@ -81,6 +81,8 @@ try {
   await fallback.goto(`${server.url}/?lang=en`);
   assert.equal(await fallback.locator('#install').isVisible(), false);
   assert.equal(await fallback.locator('#install-panel').isVisible(), false);
+  await page.close();
+  await fallback.close();
   // Automatic SW update reloads when idle (title), never while choosing/playing.
   let swVersion = 'v-test-1';
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -100,7 +102,9 @@ try {
   try {
     const updater = await browser.newPage();
     await updater.goto(`${updateUrl}/?lang=es`);
-    await updater.waitForFunction(() => navigator.serviceWorker.controller);
+    await updater.evaluate(() => navigator.serviceWorker.ready);
+    await updater.goto(`${updateUrl}/?lang=es&v=2`);
+    await updater.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 10000 });
     // While choosing/playing, an incoming SW update must wait instead of reloading.
     await updater.click('#play');
     await updater.evaluate(() => { window.__marker = 'before-update'; });

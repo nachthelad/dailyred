@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Daily Red</title>
-  <meta name="description" content="One Pokémon battle a day: six random level 100 Pokémon against RED at the top of the mountain.">
+  <meta name="description" content="One Pokémon battle a day: six level 100 Pokémon against RED at the top of the mountain.">
+  <meta name="application-name" content="Daily Red">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Daily Red">
+  <meta property="og:title" content="Daily Red">
+  <meta property="og:description" content="One Pokémon battle a day: six level 100 Pokémon against RED at the top of the mountain.">
+  <meta property="og:type" content="website">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef3f7">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131c26">
@@ -55,6 +63,7 @@
             <div class="played" id="played" hidden>
               <p class="played-result" id="played-result"></p>
               <p class="played-next" id="played-next"></p>
+              <button class="button button-quiet button-share" id="share" type="button" data-i18n="share">Share result</button>
             </div>
             <p class="card-note" id="practice-note" hidden data-i18n="practice">Practice run: results aren't saved.</p>
           </div>
@@ -135,6 +144,40 @@
         <div class="meta">
           <button class="pad-pill" type="button" data-button="select">Select</button>
           <button class="pad-pill" type="button" data-button="start">Start</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="brief" aria-labelledby="brief-heading">
+      <h2 class="guide-heading" id="brief-heading" data-i18n="briefHeading">The summit challenge</h2>
+      <p class="brief-intro" data-i18n="briefIntro">Climb the snowy peak and face RED in a 6v6 level 100 battle using authentic Gen 3 (FireRed) mechanics. RED waits at the top with a secret level 100 squad—discover it in combat.</p>
+      <div class="rules-grid">
+        <article class="rule-card">
+          <h3 data-i18n="ruleLivesTitle">3 lives per day</h3>
+          <p data-i18n="ruleLivesBody">You get 3 daily attempts per device across all modes. If you lose, retry with the same team or switch modes. Beat RED once to complete the day and extend your streak.</p>
+        </article>
+        <article class="rule-card">
+          <h3 data-i18n="ruleSeedTitle">Same daily challenge</h3>
+          <p data-i18n="ruleSeedBody">Everyone picking Random or a type mode on the same date gets the exact same six level 100 Pokémon, with focused EVs, held items, and at least two matching-type attacks.</p>
+        </article>
+        <article class="rule-card">
+          <h3 data-i18n="ruleBattleTitle">Pure battle rules</h3>
+          <p data-i18n="ruleBattleBody">Set battle style, no bag healing items, and all 386 Kanto, Johto, and Hoenn Pokémon available in the random pool.</p>
+        </article>
+      </div>
+      <h3 class="roster-heading" data-i18n="rosterHeading">Playable teams</h3>
+      <div class="roster-grid">
+        <div class="roster-card">
+          <h4 data-i18n="groupRandom">Random &amp; types</h4>
+          <p data-i18n="rosterRandomBody">Random (6 Pokémon from Gen 1–3, with a chance of a legendary) plus 6 monotype modes: Fire, Water, Grass, Fighting, Electric, and Rock.</p>
+        </div>
+        <div class="roster-card">
+          <h4 data-i18n="groupKanto">Kanto trainers</h4>
+          <p data-i18n="rosterKantoBody">Play with canonical level 100 squads from Blue (Champion), Blaine (Cinnabar Gym), Giovanni (Viridian Gym), and Lance (Elite Four).</p>
+        </div>
+        <div class="roster-card">
+          <h4 data-i18n="groupHoenn">Hoenn trainers</h4>
+          <p data-i18n="rosterHoennBody">Bring Ruby, Sapphire, and Emerald legends to the summit: Steven (Champion), Wallace (Sootopolis / Champion), Sidney, and Drake (Elite Four).</p>
         </div>
       </div>
     </section>

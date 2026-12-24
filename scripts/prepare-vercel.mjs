@@ -16,7 +16,7 @@ for (const name of readdirSync(stage)) {
 }
 const assets = [
   'pwa.js', 'sw.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'app.js', 'daily.js', 'favicon.svg', 'game-files.js', 'game-link.js', 'i18n.js',
   'index.html', 'licenses.txt', 'rom-config.js', 'style.css', 'translation-credits.txt',
   'flags/es.svg', 'flags/en.svg', 'game/dailyred-es.gba.gz', 'game/dailyred.gba.gz', 'game/red.png',

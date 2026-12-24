@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 process.env.DAILYRED_GAME_DIR = fileURLToPath(new URL('../.toolchain/pokefirered-es', import.meta.url));
-const { startServer, launchBrowser, waitFor, sleep } = await import('./lib.mjs');
+const { startServer, launchBrowser, waitFor, sleep, getStatus } = await import('./lib.mjs');
 const server = await startServer(), browser = await launchBrowser();
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-AR' });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, locale: 'es-AR' });
   await page.addInitScript(() => {
     window.testAudioContexts = [];
     const Native = window.AudioContext;
@@ -25,6 +25,26 @@ try {
   await sleep(1800);
   await page.locator('#fullscreen').tap();
   await page.waitForFunction(() => document.fullscreenElement);
+  await sleep(400);
+  // Fullscreen must keep the WebGL canvas buffer compact (not inflated to full screen x DPR)
+  // and touch controls must keep moving the player smoothly inside fullscreen.
+  const fsCanvas = await page.evaluate(() => {
+    const c = document.querySelector('.game-canvas');
+    const r = c.getBoundingClientRect();
+    return { width: c.width, height: c.height, rectW: Math.round(r.width), rectH: Math.round(r.height) };
+  });
+  console.log('Fullscreen canvas (DPR 3):', fsCanvas);
+  assert(fsCanvas.width <= 720 && fsCanvas.height <= 480, `fullscreen WebGL buffer stays compact (${fsCanvas.width}x${fsCanvas.height})`);
+  assert(fsCanvas.rectW >= 300 && fsCanvas.rectH >= 200, `fullscreen canvas scales to screen (${fsCanvas.rectW}x${fsCanvas.rectH})`);
+  const beforeY = (await getStatus(page)).y;
+  const dpad = await page.locator('.dpad').boundingBox();
+  await page.mouse.move(dpad.x + dpad.width / 2, dpad.y + 10);
+  await page.mouse.down();
+  await sleep(600);
+  await page.mouse.up();
+  await sleep(400);
+  const afterY = (await getStatus(page)).y;
+  assert(afterY < beforeY, `fullscreen d-pad moves player (y ${beforeY} -> ${afterY})`);
   await page.locator('#sound').tap();
   assert.equal(await page.locator('#sound').getAttribute('aria-pressed'), 'true');
   await page.locator('#sound').tap();
